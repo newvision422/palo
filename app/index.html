@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Palo Nepal Shift Work</title>
+<style>
+:root{
+  /* Layout: one phone-sized app. One list-card pattern on the system grouped grey, words left and numbers right, one crimson accent kept for actions. Type is the platform's own face, sized on the iOS text styles and spaced on a 4-point grid. */
+  --ground:#F2F2F7; --card:#FFFFFF; --ink:#000000; --mute:#6D6D72; --line:#E3E3E8;
+  --accent:#D2103F; --good:#16794A; --stage:#C7CAD1;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;
+  --r-card:20px; --r-el:12px;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--stage);color:var(--ink);font:400 17px/22px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 16px 12px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,p,ul,ol{margin:0;padding:0}
+.m{color:var(--mute)}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* device */
+.phone{position:relative;width:411px;max-width:100%;flex:1;min-height:0;max-height:880px;background:var(--ground);border:9px solid #000;border-radius:52px;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--sat)}
+.caption{color:#3F4249;font-size:13px;line-height:18px;text-align:center}
+.screen{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex-shrink:0}
+.busybar{position:absolute;top:0;left:0;right:0;height:3px;z-index:30;overflow:hidden;pointer-events:none}
+.busybar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:var(--accent);animation:slide 1s linear infinite}
+@keyframes slide{from{left:-40%}to{left:100%}}
+
+/* headers */
+.brand{padding:16px 4px 4px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.wordmark{height:30px;width:auto;display:block;fill:currentColor;flex:none}
+.brand .m{font-size:15px;line-height:20px;font-weight:500;text-align:right}
+.top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding-top:10px}
+.top h1{font-size:17px;line-height:22px;font-weight:600;text-align:center;text-wrap:balance}
+.round{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.round .i{width:22px;height:22px}
+
+/* the one card */
+.card{background:var(--card);border-radius:var(--r-card);padding:16px}
+.item{cursor:pointer}
+.item-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.item-mid,.item-end{display:flex;flex-direction:column;gap:1px;min-width:0}
+.item-end{align-items:flex-end;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item b{font-size:17px;line-height:22px;font-weight:600}
+.item-main span{font-size:15px;line-height:20px}
+.item.dim .item-main{opacity:.45}
+.tile{width:52px;flex:none;border:1.5px solid var(--line);border-radius:var(--r-el);padding:6px 0 5px;display:flex;flex-direction:column;align-items:center}
+.tile span,.d-row .tile span{font-size:11px;line-height:13px;font-weight:500}
+.tile b,.d-row .tile b{font-size:20px;line-height:23px;font-weight:600}
+.tile.mono{height:52px;justify-content:center;padding:0;font-size:16px;font-weight:600;background:var(--ground);border-color:transparent}
+.status{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;line-height:20px}
+.sdot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--ground);color:var(--ink)}
+.sdot svg{width:14px;height:14px;stroke-width:2.4}
+.s-act{font-weight:500}
+.s-act .sdot{background:var(--accent);color:#fff}
+.s-good .sdot{background:var(--good);color:#fff}
+.s-off{color:var(--mute)}
+.s-off .sdot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute);color:var(--mute)}
+.banner .status,.person .status{margin:0;padding:0;border:0}
+
+/* detail card */
+.detail{padding:0}
+.detail>*{padding:14px 16px;border-top:1px solid var(--line)}
+.detail>*:first-child{border-top:0}
+.d-venue{display:flex;align-items:center;gap:12px}
+.d-venue[role="button"]{cursor:pointer}
+.d-venue b{display:block;font-size:17px;line-height:22px;font-weight:600}
+.d-venue .grow span{font-size:15px;line-height:20px}
+.d-venue>.i{color:var(--mute);margin-left:auto;width:20px;height:20px}
+.grow{flex:1;min-width:0}
+.d-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.d-row>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.d-row .end{align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums}
+.d-row b{font-size:17px;line-height:22px;font-weight:600}
+.d-row span{font-size:15px;line-height:20px}
+.d-row .h2{font-size:20px;line-height:25px;font-weight:700}
+.d-row .total{font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+.d-notes{display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:22px}
+.facts{list-style:none;display:flex;flex-direction:column;gap:10px;padding:4px 4px 0}
+.facts li{display:flex;gap:10px;color:var(--mute);font-size:15px;line-height:20px}
+.facts .i{width:18px;height:18px;margin-top:1px}
+
+/* actions */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:8px 20px;border-radius:26px;background:var(--accent);color:#fff;font-size:17px;line-height:22px;font-weight:600;text-align:center}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{min-height:44px;font-size:15px;line-height:20px;border-radius:22px;padding:6px 14px}
+.btn[disabled]{background:#DCDCE2;color:#8A8A90;cursor:not-allowed;box-shadow:none}
+.link{color:var(--accent);font-weight:600;font-size:15px;line-height:20px;padding:10px;align-self:center;text-align:center}
+.cta{padding:8px 16px max(16px,calc(var(--sab) + 6px));display:flex;flex-direction:column;gap:8px;background:var(--ground)}
+.cta:empty{display:none}
+.hint{font-size:13px;line-height:18px;color:var(--mute);text-align:center;padding:0 8px}
+.field{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:26px;background:var(--card);font-size:17px;font-weight:500}
+.field .i{width:20px;height:20px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px 0 16px;border-radius:20px;background:var(--card);font-size:15px;line-height:20px;font-weight:500}
+.pill.on{background:var(--accent);color:#fff}
+.pill .i{width:16px;height:16px;stroke-width:2.2}
+
+/* grouped rows */
+.label{font-size:15px;line-height:20px;font-weight:600;color:var(--mute);padding:0 4px;margin-top:12px;margin-bottom:-4px}
+.rows{background:var(--card);border-radius:var(--r-card);padding:0 16px;display:flex;flex-direction:column}
+.rowi{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);font-size:17px;line-height:22px;width:100%}
+.rowi:first-child{border-top:0}
+.rowi>.i{width:22px;height:22px}
+.rowi .end{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;line-height:20px;text-align:right}
+.rowi .end .i{width:18px;height:18px}
+.rowi .end.on{color:var(--accent)}
+.rowi .end.on .i{width:22px;height:22px;stroke-width:2.4}
+.rowi .sub{display:block;font-size:13px;line-height:18px}
+.rowi.accent{color:var(--accent)}
+.rowi input,.rowi select{margin-left:auto;border:0;background:transparent;text-align:right;text-align-last:right;font-size:17px;min-width:0;max-width:62%;padding:6px 0;color:var(--ink);outline:none}
+.rowi input[type="date"],.rowi input[type="time"]{-webkit-appearance:none;appearance:none;min-height:36px}
+input::-webkit-date-and-time-value{text-align:right}
+.rowi input.txt{margin:0;max-width:none;flex:1;text-align:left;text-align-last:left}
+.rowi input.txt::placeholder,.card textarea::placeholder{color:#A1A1A8}
+.money{margin-left:auto;display:flex;align-items:center;gap:6px}
+.money input{width:84px;max-width:none;margin:0;font-variant-numeric:tabular-nums}
+.ndot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.sw{margin-left:auto;width:51px;height:31px;border-radius:16px;background:#D1D1D6;position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.step{margin-left:auto;display:flex;align-items:center;gap:8px}
+.step button{width:36px;height:36px;border-radius:50%;background:var(--ground);display:grid;place-items:center;font-size:22px;line-height:1;text-align:center}
+.step output{min-width:52px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:10px;padding:2px}
+.seg button{min-height:36px;border-radius:8px;font-size:15px;line-height:20px;font-weight:500;text-align:center}
+.seg button[aria-pressed="true"]{background:var(--card);font-weight:600}
+.card textarea{display:block;width:100%;border:0;background:transparent;resize:none;font-size:17px;line-height:22px;outline:none;padding:0}
+.check{display:flex;gap:16px;align-items:center;width:100%}
+.check .box{margin-left:auto;width:26px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--accent);display:grid;place-items:center;flex:none;color:#fff}
+.check .box svg{width:16px;height:16px;stroke-width:3;opacity:0}
+.check[aria-checked="true"] .box{background:var(--accent)}
+.check[aria-checked="true"] .box svg{opacity:1}
+.card>.check{font-size:16px;line-height:22px}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.sum .tot{font-weight:600;font-size:17px;line-height:22px;padding-top:10px;border-top:1px solid var(--line)}
+.av.sm{width:32px;height:32px;font-size:12px}
+.rowi .pill{min-height:34px;padding:0 14px;background:var(--ground);color:var(--accent);font-weight:600}
+.hint a,.para a{color:var(--accent);font-weight:600;text-decoration:none}
+a.rowi{color:inherit;text-decoration:none}
+.rows.safety .rowi{color:var(--accent)}
+.rows.safety .rowi .i{color:var(--accent)}
+.err{color:var(--accent);font-size:15px;line-height:20px;font-weight:500;padding:0 4px}
+.tail{display:flex;flex-direction:column;gap:12px}
+
+/* people and profile */
+.av{border-radius:50%;background:#D8D8DE;display:grid;place-items:center;font-weight:600;flex:none}
+.av.md{width:44px;height:44px;font-size:15px}
+.av.lg{width:56px;height:56px;font-size:19px}
+.av.xl{width:96px;height:96px;border-radius:26px;font-size:32px;margin-bottom:8px}
+.who{display:flex;align-items:center;gap:14px;cursor:pointer}
+.who b{display:block;font-size:20px;line-height:25px;font-weight:600}
+.who span.m{font-size:15px;line-height:20px}
+.who>.i{margin-left:auto;color:var(--mute);width:20px;height:20px}
+.star{color:var(--accent)}
+.hero{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;text-align:center}
+.hero b{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--mute);font-size:15px;line-height:20px;margin-top:10px}
+.chipbtn .i{width:16px;height:16px;stroke-width:2.2}
+.headrow{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin-top:12px;margin-bottom:-2px}
+.headrow b{font-size:22px;line-height:28px;font-weight:700}
+.headrow .link{padding:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--card);border-radius:10px;padding:7px 12px;font-size:15px;line-height:20px}
+.person{display:flex;flex-direction:column;gap:12px}
+.p-head{display:flex;align-items:center;gap:12px;cursor:pointer}
+.p-head b{display:block;font-size:17px;line-height:22px;font-weight:600}
+.p-head .grow>span{display:block;font-size:15px;line-height:20px}
+.p-head>.i{margin-left:auto;color:var(--mute);width:20px;height:20px}
+.quote{font-size:15px;line-height:20px;padding-left:12px;border-left:2px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.figs span{font-size:15px;line-height:20px}
+.figs b{display:block;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.steps{padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:22px}
+.stars{display:flex;justify-content:center;gap:4px}
+.stars button{width:52px;height:52px;display:grid;place-items:center;color:#D1D1D6}
+.stars button[aria-pressed="true"]{color:var(--accent)}
+.stars svg{width:38px;height:38px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:var(--mute);font-size:15px;line-height:20px;padding:40px 20px}
+.empty .btn{width:auto;padding:8px 28px}
+.para{padding:0 4px;font-size:16px;line-height:22px}
+
+/* first run */
+.gate{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:24px 8px 0}
+.gate .wordmark{height:54px}
+.gate h2{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.gate p{color:var(--mute)}
+
+/* nav, sheet, toast */
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);padding:6px 8px max(8px,var(--sab));border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;border-radius:14px;font-size:11px;line-height:13px;font-weight:500;color:var(--mute);position:relative}
+.nav button[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--ground)}
+.nav .i{width:24px;height:24px}
+.nav .ndot{position:absolute;top:5px;left:calc(50% + 10px)}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:10}
+.sheet{width:100%;max-height:92%;background:var(--ground);border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:rise .22s ease-out}
+@keyframes rise{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
+.sheet .top{padding:12px 16px 0}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px max(20px,calc(var(--sab) + 12px));display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.sheet-body>*{flex-shrink:0}
+.toast{position:absolute;left:16px;right:16px;top:calc(var(--sat) + 8px);z-index:20;background:#000;color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;line-height:20px;font-weight:500;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+@media (max-width:540px){
+  body{padding:0;gap:0;background:var(--ground)}
+  .phone{width:100%;max-height:none;border:0;border-radius:0}
+  .caption{display:none}
+}
+html.native body{padding:0;gap:0;background:var(--ground);justify-content:flex-start}
+html.native .phone{width:100%;max-height:none;border:0;border-radius:0;flex:none;height:var(--vvh,100%)}
+html.native .caption{display:none}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.sw,.sw::after,.toast{transition:none}.busybar::after{animation:none;width:100%;left:0;opacity:.5}}
+</style>
+</head>
+<body>
+<main class="phone" id="phone">
+  <div class="busybar" id="busybar" hidden></div>
+  <div class="screen" id="screen"></div>
+  <div class="cta" id="cta"></div>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <div class="veil" id="veil" hidden><div class="sheet" role="dialog" aria-modal="true"><div id="sheetTop"></div><div class="sheet-body" id="sheetBody"></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<p class="caption">Palo demo. Venues and people are made up, and no real money moves.</p>
+
+<script>
+(function(){
+'use strict';
+
+var MIN_RATE=107;        // NPR per hour, legal part-time minimum since 17 Jul 2025
+var MIN_MONTHLY=19550;   // NPR per month, legal full-time minimum
+var FEE=0.10;
+function fee(){ return S&&S.live?0:FEE; }
+var FEE_=0;            // platform fee billed to the venue
+var LS_KEY='palo-demo-v2';
+var CFG=window.PALO_CONFIG||{};                 // {url, key} of the Supabase project; absent in the browser demo
+var LIVE_OK=!!(CFG.url&&CFG.key);
+var SESSION_KEY='palo-session-v1', LANG_KEY='palo-lang';
+var session=null, busy=0;
+var WM="M702 -571H626V0H422V-181Q371 -136 286 -136Q213 -136 161 -170Q109 -205 83 -266Q57 -326 57 -401V-571H-11V-740H702ZM422 -571H261V-401Q261 -359 281 -333Q301 -307 340 -307Q380 -307 401 -333Q422 -359 422 -400ZM757 0V-571H680V-740H1037V-571H961V0ZM1797 -571V-477Q1846 -448 1875 -394Q1904 -341 1904 -264Q1904 -188 1872 -130Q1840 -71 1779 -38Q1718 -5 1632 -5Q1613 -5 1597 -6V-183L1623 -181Q1655 -181 1676 -202Q1697 -222 1697 -261Q1697 -294 1680 -314Q1663 -333 1633 -333Q1600 -333 1585 -310Q1570 -287 1570 -256V-227H1402V-256Q1402 -287 1387 -310Q1372 -333 1339 -333Q1309 -333 1292 -314Q1275 -294 1275 -261Q1275 -222 1296 -202Q1317 -181 1349 -181L1375 -183V-6Q1359 -5 1340 -5Q1254 -5 1193 -38Q1132 -71 1100 -130Q1068 -188 1068 -264Q1068 -348 1102 -404Q1136 -459 1190 -486Q1245 -512 1308 -512Q1431 -512 1484 -418H1487Q1524 -484 1597 -504V-571H1015V-740H1957V-571ZM2292 -740V-571H2216V0H2012V-571H1935V-740H2021Q1988 -789 1968 -810Q1949 -832 1926 -840Q1902 -849 1860 -849H1801V-1012H1857Q1947 -1011 2000 -992Q2052 -974 2099 -918Q2146 -861 2211 -740Z";
+var SITE='https://newvision422.github.io/palo/';
+var KINDS=[['Cafe','kCafe'],['Restaurant','kRestaurant'],['Bar','kBar'],['Hotel','kHotel'],['Party palace','kParty'],['Lodge','kLodge']];
+if(LIVE_OK||location.protocol==='file:') document.documentElement.classList.add('native');
+
+var ROLES={
+  waiter:{en:'Waiter',ne:'वेटर',typical:150},
+  barista:{en:'Barista',ne:'बरिस्ता',typical:180},
+  bartender:{en:'Bartender',ne:'बारटेन्डर',typical:220},
+  cook:{en:'Cook',ne:'कुक',typical:250},
+  helper:{en:'Kitchen hand',ne:'किचन हेल्पर',typical:130},
+  dish:{en:'Dishwasher',ne:'डिसवासर',typical:120},
+  banquet:{en:'Banquet staff',ne:'ब्याङ्क्वेट स्टाफ',typical:140},
+  house:{en:'Housekeeping',ne:'हाउसकिपिङ',typical:135},
+  desk:{en:'Front desk',ne:'रिसेप्सन',typical:170},
+  cashier:{en:'Cashier',ne:'क्यासियर',typical:150}
+};
+var AREAS={
+  kupondole:{n:'Kupondole',d:'Lalitpur',c:'ktm',lat:27.6870,lng:85.3160},
+  jhamsikhel:{n:'Jhamsikhel',d:'Lalitpur',c:'ktm',lat:27.6766,lng:85.3105},
+  patan:{n:'Patan',d:'Lalitpur',c:'ktm',lat:27.6727,lng:85.3250},
+  thamel:{n:'Thamel',d:'Kathmandu',c:'ktm',lat:27.7154,lng:85.3123},
+  durbarmarg:{n:'Durbarmarg',d:'Kathmandu',c:'ktm',lat:27.7120,lng:85.3170},
+  lazimpat:{n:'Lazimpat',d:'Kathmandu',c:'ktm',lat:27.7250,lng:85.3220},
+  baneshwor:{n:'New Baneshwor',d:'Kathmandu',c:'ktm',lat:27.6915,lng:85.3420},
+  boudha:{n:'Boudha',d:'Kathmandu',c:'ktm',lat:27.7215,lng:85.3620},
+  bhaktapur:{n:'Bhaktapur',d:'',c:'ktm',lat:27.6710,lng:85.4298},
+  lakeside:{n:'Lakeside',d:'Pokhara',c:'pkr',lat:28.2096,lng:83.9585},
+  sauraha:{n:'Sauraha',d:'Chitwan',c:'ctw',lat:27.5830,lng:84.4950}
+};
+var PAYM={esewa:{en:'eSewa',ne:'eSewa'},khalti:{en:'Khalti',ne:'Khalti'},fonepay:{en:'Fonepay QR',ne:'Fonepay QR'},bank:{en:'Bank transfer',ne:'बैंक ट्रान्सफर'},cash:{en:'Cash',ne:'नगद'}};
+var WD={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ne:['आइत','सोम','मंगल','बुध','बिही','शुक्र','शनि']};
+var MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ne:['जन','फेब','मार्च','अप्रिल','मे','जुन','जुलाई','अग','सेप्ट','अक्टो','नोभे','डिसे']};
+var LIVE=['confirmed','working','submitted','approved','paid'];
+
+var T={
+en:{
+  report:'Report',reportVenue:'Report this business',blockVenue:'Block this business',unblockVenue:'Unblock this business',
+  reportPerson:'Report {n}',blockPerson:'Block {n}',unblockPerson:'Unblock {n}',reportShift:'Report this shift',
+  reportTitle:'What is wrong?',r_spam:'Spam or advertising',r_offensive:'Offensive or abusive',r_unsafe:'Unsafe or threatening',
+  r_no_show:'Did not show up',r_not_paid:'Did not pay',r_fake:'Fake profile or business',r_other:'Something else',
+  reportDetails:'What happened? (optional)',sendReport:'Send report',tReported:'Thanks. Our team reviews reports within 24 hours.',
+  blockTitle:'Block {n}?',blockText:'You will no longer see each other\u2019s shifts, applications or profiles, and neither of you can offer or apply. Shifts already confirmed stay in place. You can unblock at any time.',
+  blockBtn:'Block',tBlocked:'{n} is blocked.',tUnblocked:'{n} is unblocked.',blockedNote:'You have blocked {n}.',
+  safety:'Safety',about:'About Palo',help:'Help and support',privacy:'Privacy policy',terms2:'Terms of use',
+  agreeLine:'By creating an account you agree to Palo\u2019s {t} and {p}.',termsLink:'terms of use',privacyLink:'privacy policy',
+  blockedH:'Blocked',noBlocked:'You have not blocked anyone.',unblockBtn:'Unblock',blockedSub:'Blocked people and businesses cannot see your shifts or apply, and you will not see theirs.',
+  feeLaunch:'Palo fee (free while we launch)',
+  demoTag:'Demo',demoVenueNote:'This is a demo business so you can try every step of Palo. It answers straight away, and no real work or money is involved.',
+  welcomeLine:'Shift work for Nepal\u2019s cafes, restaurants, hotels and party palaces.',
+  createAccount:'Create account',signIn:'Sign in',tryDemo:'Look around the demo first',
+  fullName:'Full name',email:'Email',password:'Password',passwordHint:'At least 8 characters.',
+  haveAccount:'Already have an account? Sign in',needAccount:'New here? Create an account',
+  checkEmail:'Check your email',checkEmailText:'We sent a confirmation link to {e}. Open it, then come back and sign in.',
+  setupTitle:'Set up your profile',setupArea:'Where do you live?',setupRoles:'What work do you do?',continueBtn:'Continue',
+  loading:'Loading',offlineTitle:'No connection',offlineText:'Palo could not reach the server. Check your internet and try again.',retry:'Try again',
+  errOffline:'No connection. Try again.',errGeneric:'Something went wrong. Try again.',errSignIn:'Please sign in again.',
+  errName:'Enter your name.',errEmail:'Enter a valid email.',errPassword:'Use at least 8 characters.',errBizName:'Give the business a name.',
+  account:'Account',signOut:'Sign out',deleteAccount:'Delete account',deleteTitle:'Delete your account?',
+  deleteText:'This removes your profile, your business, its shifts and your applications. It cannot be undone.',cancel:'Cancel',exitDemo:'Leave the demo',
+  addBusiness:'Add a business',bizName:'Business name',bizKind:'Type',bizArea:'Area',addBizBtn:'Add business',
+  kCafe:'Cafe',kRestaurant:'Restaurant',kBar:'Bar',kHotel:'Hotel',kParty:'Party palace',kLodge:'Lodge',
+  verifyTextLive:'Venues pick verified workers first. Verification opens before launch: you will photograph your citizenship or national ID card and take a selfie. Ask now and you will be first in line.',
+  verifyBtnLive:'Request verification',verifyAsked:'Verification requested',tVerifyAsked:'Request sent.',
+  howNoteLive:'This is a test build. Venues marked as demo answer straight away so you can try every step, and no real money moves.',
+  noStaffYet:'Workers who join Palo near you show up here.',payNoteLive:'Palo records the payment. You pay the worker directly.',b_noneLive:'No one has applied yet.',
+  shift1:'1 shift',rating1:'1 rating',newHere:'New on Palo',
+  tPostedLive:'Shift posted.',tSignedOut:'Signed out.',tWelcome:'Welcome to Palo, {n}.',tBizAdded:'{v} is on Palo.',
+  home:'Home',shifts:'Shifts',jobs:'Jobs',more:'More',post:'Post',staff:'Staff',back:'Back',close:'Close',
+  within:'Within {n} km',anyDist:'Any distance',allRoles:'All roles',myTags:'My job tags',away:'{k} km away',hrs:'{h} hrs',hr1:'1 hr',perH:'/h',
+  noShifts:'No open shifts in this range. Widen the distance or change your area.',yourArea:'Your area',distance:'Distance',roleFilter:'Role',
+  shiftDetails:'Shift details',estTotal:'Estimated total',oneShift:'1 shift',staffN:'{n} staff',kmIn:'{k} km away in {a}',inArea:'In {a}',
+  meal:'Khana included.',drop:'Night drop home after the shift.',urgent:'Needed urgently.',
+  applicants:'{n} applicants so far.',applicant1:'1 applicant so far.',noApplicantsYet:'No applicants yet. Be the first.',
+  policy:'Can’t make it? Cancel at least 12 hours before the start so the venue can fill the shift.',
+  apply:'Apply',withdraw:'Withdraw application',accept:'Accept shift',decline:'Decline',checkin:'Check in',checkout:'Check out',rateVenue:'Rate {v}',
+  demoCheckin:'Demo: check-in is open now. In the live app it unlocks at the venue 15 minutes before the start.',
+  s_applied:'Your application is being reviewed.',s_offered:'{v} offered you this shift. Accept to lock it in.',s_confirmed:'Confirmed. Check in when you arrive.',
+  s_working:'You are on shift. Check out when you finish.',s_submitted:'{h} hrs sent. Waiting for the venue to approve.',
+  s_approved:'Hours approved. {r} is on its way to your {m}.',s_paid:'Great work! You earned {r}.',s_rate:'You earned {r}. Rate {v}.',
+  s_declined:'This shift went to someone else.',s_withdrawn:'You withdrew your application.',s_cancelled:'The venue cancelled this shift.',s_filled:'This shift is filled.',
+  finalise:'Finalise application',noteLabel:'Note to the venue',notePh:'Optional. Say why you fit this shift.',terms:'Terms',
+  termsText:'I agree to work this one-off shift at {r}/h and to follow the cancellation policy.',submit:'Submit application',
+  confirmHours:'Confirm your hours',hoursWorked:'Hours worked',sendHours:'Send {h} hrs, {r}',
+  rateTitle:'Rate {n}',rateSub:'How was the shift?',sendRating:'Send rating',
+  needsYou:'Needs you',upcoming:'Upcoming',waiting:'Waiting',recent:'Recently finished',homeEmpty:'You have no shifts on the go.',findShifts:'Find shifts',
+  applications:'Applications',shiftApps:'Shifts',jobApps:'Jobs',paymentsH:'Payments',payoutDetails:'Payout details',earnings:'Earnings',
+  business:'Business',switchBiz:'Switch to business',workerH:'Worker',switchWorker:'Switch to worker',app:'App',language:'Language',how:'How Palo works',reset:'Reset demo',
+  noApps:'You have not applied for anything yet.',
+  myProfile:'My profile',verified:'Verified',addVerified:'Add verified badge',editProfile:'Edit profile',jobTags:'Job tags',manage:'Manage',stats:'Stats',
+  shiftsN:'{n} shifts',ratingsN:'{n} ratings',completion:'{n}% completion rate',endorsements:'{n} endorsements',minPay:'{r}/h minimum pay',speaks:'Speaks {l}',
+  bio:'About you',minPayLabel:'Minimum pay per hour',save:'Save',done:'Done',
+  verifyTitle:'Verified badge',verifyText:'Venues pick verified workers first. In the live app you photograph your citizenship or national ID card and take a selfie, and we check them within a day.',verifyBtn:'Demo: pass the check',
+  paidToYou:'Paid to you',onItsWay:'On its way',noEarnings:'Paid shifts will show here.',payoutQ:'Where should venues pay you?',
+  perMonth:'per month',upTo:'to {r}',full:'Full-time',part:'Part-time',bSsf:'SSF contribution.',bMeals:'Meals on duty.',bBonus:'Dashain bonus.',jobDetails:'Job details',
+  j_applied:'Applied. The venue will call you if you are shortlisted.',j_short:'You are shortlisted. Expect a call from the venue.',applicantsN:'{n} applicants',
+  openShifts:'Open shifts',verifiedVenue:'Verified venue',
+  b_apps:'{n} applicants to review',b_app1:'1 applicant to review',b_hours:'Approve {h} hrs for {n}',b_pay:'Pay {n} {r}',b_rate:'Rate {n}',
+  yourShifts:'Your shifts',past:'Past',filledOf:'{a} of {b} filled',allClear:'Nothing needs you right now.',noShiftsB:'No shifts yet.',postFirst:'Post a shift',
+  b_none:'No one has applied yet. Matching workers nearby were notified.',applicantsH:'Applicants',wages:'Wages',
+  offer:'Offer shift',pass:'Pass',b_offered:'Offer sent. Waiting for {n} to accept.',b_confirmed:'Confirmed for this shift.',b_passed:'Passed.',
+  skip:'Demo: skip to the end of the shift',switchToCheck:'Switch to worker to check in and out.',b_working:'On shift now.',
+  approveBtn:'Approve {h} hrs, {r}',payBtn:'Pay {r}',b_paid:'Paid {r} by {m}.',rateBtn:'Rate {n}',
+  cancelShift:'Cancel shift',cancelTitle:'Cancel this shift?',cancelText:'Everyone who applied will be told.',keep:'Keep shift',workedHere:'Worked here before',
+  tShift:'Shift',tJob:'Permanent job',role:'Role',date:'Date',start:'Start',end:'End',payHr:'Pay per hour',staffNeeded:'Staff needed',
+  pMeal:'Khana included',pDrop:'Night drop home',pUrgent:'Needed urgently',notesPh:'Notes for workers: what the work is, dress code, who to ask for',
+  wagesLine:'{h} hrs at {r}, {n} staff',fee:'Palo fee (10%)',youPay:'You pay',
+  belowLegal:'The legal minimum for part-time work is Rs 107/h.',badDate:'Pick today or a later date.',postBtn:'Post shift',
+  jobType:'Type',payFrom:'Pay from',payTo:'Pay to',belowMonthly:'Full-time pay starts at the Rs 19,550 monthly minimum.',badRange:'The top of the range is below the bottom.',postJob:'Post job ad',
+  jSsf:'SSF contribution',jMeals:'Meals on duty',jBonus:'Dashain bonus',jobNotesPh:'What the job involves, the hours, who it suits',
+  payTitle:'Pay {n}',payWith:'Pay with',preferred:'preferred',markPaid:'Mark {r} as paid',demoMoney:'Demo only. No real money moves.',
+  nearby:'Nearby',offerAShift:'Offer a shift',chooseShift:'Choose a shift',noOpen:'You have no open shifts for this worker. Post one first.',
+  paymentsDue:'Payments due',payHistory:'Payment history',hiring:'Hiring',jobAds:'Job ads',wagesPaid:'Wages paid',total:'Total',nothingDue:'Nothing due.',noHistory:'No payments yet.',noJobs:'No job ads yet. Post one from the Post tab.',
+  shortlist:'Shortlist',shortlisted:'Shortlisted.',noJobApps:'No applicants yet.',
+  h1:'A venue posts a shift with the pay, the hours and what they provide.',h2:'Workers nearby see it and apply.',h3:'The venue picks someone and sends an offer. The worker accepts.',
+  h4:'The worker checks in at the venue, then checks out and sends their hours.',h5:'The venue approves the hours and pays by eSewa, Khalti, Fonepay QR, bank or cash.',h6:'Both sides rate each other. Good ratings bring more offers.',
+  howNote:'This is a demo. Venues and people are made up, other accounts answer on their own after a few seconds, and no real money moves.',
+  tApplied:'Application sent to {v}.',tOffer:'{v} offered you the shift.',tOfferSent:'Offer sent to {n}.',tAccepted:'{n} accepted. The shift is confirmed.',tAllSet:'Confirmed. See you at {v}.',
+  tCheckin:'Checked in at {v}.',tHours:'Hours sent to {v}.',tHoursIn:'{n} sent {h} hrs to approve.',tApproved:'{v} approved your hours.',tPaid:'{v} paid you {r}.',tPaidV:'Marked {r} as paid to {n}.',
+  tPosted:'Shift posted. {n} matching workers notified.',tJobPosted:'Job ad posted.',tJobApplied:'Application sent to {v}.',tThanks:'Rating sent.',tSaved:'Saved.',tVerified:'You are verified.',
+  tModeBiz:'You are now running {v}.',tModeWorker:'You are now working as {n}.',tReset:'Demo reset.',tCancelled:'Shift cancelled.'
+},
+ne:{
+  report:'रिपोर्ट',reportVenue:'यो व्यवसायको रिपोर्ट गर्नुहोस्',blockVenue:'यो व्यवसाय ब्लक गर्नुहोस्',unblockVenue:'यो व्यवसाय अनब्लक गर्नुहोस्',
+  reportPerson:'{n} को रिपोर्ट गर्नुहोस्',blockPerson:'{n} लाई ब्लक गर्नुहोस्',unblockPerson:'{n} लाई अनब्लक गर्नुहोस्',reportShift:'यो सिफ्टको रिपोर्ट गर्नुहोस्',
+  reportTitle:'के समस्या छ?',r_spam:'स्प्याम वा विज्ञापन',r_offensive:'अपमानजनक वा गालीगलौज',r_unsafe:'असुरक्षित वा धम्की',
+  r_no_show:'काममा आएनन्',r_not_paid:'पैसा तिरेनन्',r_fake:'नक्कली प्रोफाइल वा व्यवसाय',r_other:'अरू केही',
+  reportDetails:'के भयो? (ऐच्छिक)',sendReport:'रिपोर्ट पठाउनुहोस्',tReported:'धन्यवाद। हाम्रो टोलीले २४ घण्टाभित्र रिपोर्ट हेर्छ।',
+  blockTitle:'{n} लाई ब्लक गर्ने?',blockText:'तपाईंहरूले एकअर्काका सिफ्ट, आवेदन र प्रोफाइल देख्नुहुने छैन, र कसैले पनि अफर वा आवेदन गर्न सक्नुहुने छैन। पक्का भइसकेका सिफ्ट भने रहन्छन्। जुनसुकै बेला अनब्लक गर्न सकिन्छ।',
+  blockBtn:'ब्लक गर्नुहोस्',tBlocked:'{n} ब्लक भयो।',tUnblocked:'{n} अनब्लक भयो।',blockedNote:'तपाईंले {n} लाई ब्लक गर्नुभएको छ।',
+  safety:'सुरक्षा',about:'Palo बारे',help:'सहयोग',privacy:'गोपनीयता नीति',terms2:'प्रयोगका सर्तहरू',
+  agreeLine:'खाता बनाएर तपाईं Palo का {t} र {p} मा सहमत हुनुहुन्छ।',termsLink:'प्रयोगका सर्तहरू',privacyLink:'गोपनीयता नीति',
+  blockedH:'ब्लक गरिएका',noBlocked:'तपाईंले कसैलाई ब्लक गर्नुभएको छैन।',unblockBtn:'अनब्लक',blockedSub:'ब्लक गरिएका व्यक्ति र व्यवसायले तपाईंका सिफ्ट देख्दैनन् र आवेदन गर्न सक्दैनन्, र तपाईंले पनि उनीहरूका देख्नुहुन्न।',
+  feeLaunch:'Palo शुल्क (सुरुवाती समयमा निःशुल्क)',
+  demoTag:'डेमो',demoVenueNote:'यो डेमो व्यवसाय हो, ताकि तपाईं Palo का सबै चरण चलाएर हेर्न सक्नुहुन्छ। यसले तुरुन्तै जवाफ दिन्छ, र वास्तविक काम वा पैसा चल्दैन।',
+  welcomeLine:'नेपालका क्याफे, रेस्टुरेन्ट, होटल र पार्टी प्यालेसका लागि सिफ्ट काम।',
+  createAccount:'खाता बनाउनुहोस्',signIn:'साइन इन',tryDemo:'पहिले डेमो हेर्नुहोस्',
+  fullName:'पूरा नाम',email:'इमेल',password:'पासवर्ड',passwordHint:'कम्तीमा 8 अक्षर।',
+  haveAccount:'पहिल्यै खाता छ? साइन इन गर्नुहोस्',needAccount:'नयाँ हुनुहुन्छ? खाता बनाउनुहोस्',
+  checkEmail:'इमेल हेर्नुहोस्',checkEmailText:'हामीले {e} मा पुष्टि गर्ने लिङ्क पठाएका छौं। त्यो खोलेर फर्केर साइन इन गर्नुहोस्।',
+  setupTitle:'प्रोफाइल बनाउनुहोस्',setupArea:'तपाईं कहाँ बस्नुहुन्छ?',setupRoles:'तपाईं के काम गर्नुहुन्छ?',continueBtn:'अगाडि बढ्नुहोस्',
+  loading:'लोड हुँदैछ',offlineTitle:'इन्टरनेट छैन',offlineText:'Palo सर्भरसम्म पुग्न सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।',retry:'फेरि प्रयास गर्नुहोस्',
+  errOffline:'इन्टरनेट छैन। फेरि प्रयास गर्नुहोस्।',errGeneric:'केही गडबड भयो। फेरि प्रयास गर्नुहोस्।',errSignIn:'कृपया फेरि साइन इन गर्नुहोस्।',
+  errName:'आफ्नो नाम लेख्नुहोस्।',errEmail:'सही इमेल लेख्नुहोस्।',errPassword:'कम्तीमा 8 अक्षर राख्नुहोस्।',errBizName:'व्यवसायको नाम लेख्नुहोस्।',
+  account:'खाता',signOut:'साइन आउट',deleteAccount:'खाता मेटाउनुहोस्',deleteTitle:'खाता मेटाउने?',
+  deleteText:'यसले तपाईंको प्रोफाइल, व्यवसाय, त्यसका सिफ्ट र तपाईंका आवेदन हटाउँछ। यो फिर्ता हुँदैन।',cancel:'रद्द गर्नुहोस्',exitDemo:'डेमोबाट निस्कनुहोस्',
+  addBusiness:'व्यवसाय थप्नुहोस्',bizName:'व्यवसायको नाम',bizKind:'किसिम',bizArea:'ठाउँ',addBizBtn:'व्यवसाय थप्नुहोस्',
+  kCafe:'क्याफे',kRestaurant:'रेस्टुरेन्ट',kBar:'बार',kHotel:'होटल',kParty:'पार्टी प्यालेस',kLodge:'लज',
+  verifyTextLive:'व्यवसायले प्रमाणित कामदारलाई पहिले छान्छन्। प्रमाणीकरण सुरुवात अघि खुल्छ: तपाईंले नागरिकता वा राष्ट्रिय परिचयपत्रको फोटो र सेल्फी खिच्नुहुनेछ। अहिले माग्नुभयो भने तपाईंको पालो पहिले आउँछ।',
+  verifyBtnLive:'प्रमाणीकरण माग्नुहोस्',verifyAsked:'प्रमाणीकरण मागिएको',tVerifyAsked:'अनुरोध पठाइयो।',
+  howNoteLive:'यो परीक्षण संस्करण हो। डेमो भनिएका व्यवसायले तुरुन्तै जवाफ दिन्छन् ताकि तपाईं हरेक चरण चलाउन सक्नुहोस्, र वास्तविक पैसा चल्दैन।',
+  noStaffYet:'तपाईंको नजिक Palo मा जोडिने कामदार यहाँ देखिन्छन्।',payNoteLive:'Palo ले भुक्तानीको रेकर्ड राख्छ। पैसा तपाईं आफैं कामदारलाई सिधै तिर्नुहुन्छ।',b_noneLive:'अहिलेसम्म कसैले आवेदन दिएको छैन।',
+  shift1:'1 सिफ्ट',rating1:'1 रेटिङ',newHere:'Palo मा नयाँ',
+  tPostedLive:'सिफ्ट पोस्ट भयो।',tSignedOut:'साइन आउट भयो।',tWelcome:'Palo मा स्वागत छ, {n}।',tBizAdded:'{v} Palo मा आयो।',
+  home:'गृह',shifts:'सिफ्ट',jobs:'जागिर',more:'थप',post:'पोस्ट',staff:'कामदार',back:'पछाडि',close:'बन्द गर्नुहोस्',
+  within:'{n} कि.मि. भित्र',anyDist:'जुनसुकै दूरी',allRoles:'सबै काम',myTags:'मेरा काम',away:'{k} कि.मि. टाढा',hrs:'{h} घण्टा',hr1:'1 घण्टा',perH:'/घण्टा',
+  noShifts:'यो दूरीभित्र खुला सिफ्ट छैन। दूरी बढाउनुहोस् वा ठाउँ बदल्नुहोस्।',yourArea:'तपाईंको ठाउँ',distance:'दूरी',roleFilter:'काम',
+  shiftDetails:'सिफ्टको विवरण',estTotal:'अनुमानित जम्मा',oneShift:'1 सिफ्ट',staffN:'{n} जना',kmIn:'{a} मा, {k} कि.मि. टाढा',inArea:'{a} मा',
+  meal:'खाना सहित।',drop:'सिफ्टपछि राति घर पुर्‍याइन्छ।',urgent:'तुरुन्त चाहिएको।',
+  applicants:'अहिलेसम्म {n} जना आवेदक।',applicant1:'अहिलेसम्म 1 जना आवेदक।',noApplicantsYet:'अहिलेसम्म आवेदक छैन। पहिलो बन्नुहोस्।',
+  policy:'आउन नमिल्ने भयो? सुरु हुनुभन्दा कम्तीमा 12 घण्टा अघि रद्द गर्नुहोस्, ताकि व्यवसायले अर्को कामदार भेट्टाओस्।',
+  apply:'आवेदन दिनुहोस्',withdraw:'आवेदन फिर्ता लिनुहोस्',accept:'सिफ्ट स्वीकार गर्नुहोस्',decline:'अस्वीकार',checkin:'चेक इन',checkout:'चेक आउट',rateVenue:'{v} लाई रेटिङ दिनुहोस्',
+  demoCheckin:'डेमो: चेक इन अहिले खुला छ। वास्तविक एपमा सुरु हुनुभन्दा 15 मिनेट अघि व्यवसायमै खुल्छ।',
+  s_applied:'तपाईंको आवेदन हेरिँदैछ।',s_offered:'{v} ले यो सिफ्ट तपाईंलाई दिन चाहन्छ। स्वीकार गरेर पक्का गर्नुहोस्।',s_confirmed:'पक्का भयो। पुगेपछि चेक इन गर्नुहोस्।',
+  s_working:'तपाईं काममा हुनुहुन्छ। सकिएपछि चेक आउट गर्नुहोस्।',s_submitted:'{h} घण्टा पठाइयो। व्यवसायको स्वीकृति पर्खँदै।',
+  s_approved:'घण्टा स्वीकृत भयो। {r} तपाईंको {m} मा आउँदैछ।',s_paid:'राम्रो काम! तपाईंले {r} कमाउनुभयो।',s_rate:'तपाईंले {r} कमाउनुभयो। {v} लाई रेटिङ दिनुहोस्।',
+  s_declined:'यो सिफ्ट अरूलाई गयो।',s_withdrawn:'तपाईंले आवेदन फिर्ता लिनुभयो।',s_cancelled:'व्यवसायले यो सिफ्ट रद्द गर्‍यो।',s_filled:'यो सिफ्ट भरिसक्यो।',
+  finalise:'आवेदन पक्का गर्नुहोस्',noteLabel:'व्यवसायलाई सन्देश',notePh:'ऐच्छिक। तपाईं यो सिफ्टका लागि किन उपयुक्त हुनुहुन्छ?',terms:'सर्त',
+  termsText:'म यो एकपटकको सिफ्ट {r}/घण्टामा गर्न र रद्द गर्ने नियम मान्न सहमत छु।',submit:'आवेदन पठाउनुहोस्',
+  confirmHours:'घण्टा पक्का गर्नुहोस्',hoursWorked:'काम गरेको घण्टा',sendHours:'{h} घण्टा पठाउनुहोस्, {r}',
+  rateTitle:'{n} लाई रेटिङ',rateSub:'सिफ्ट कस्तो रह्यो?',sendRating:'रेटिङ पठाउनुहोस्',
+  needsYou:'तपाईंले गर्नुपर्ने',upcoming:'आउँदै',waiting:'पर्खँदै',recent:'भर्खरै सकिएका',homeEmpty:'अहिले तपाईंको कुनै सिफ्ट चलिरहेको छैन।',findShifts:'सिफ्ट खोज्नुहोस्',
+  applications:'आवेदन',shiftApps:'सिफ्ट',jobApps:'जागिर',paymentsH:'भुक्तानी',payoutDetails:'भुक्तानी लिने माध्यम',earnings:'कमाइ',
+  business:'व्यवसाय',switchBiz:'व्यवसायमा जानुहोस्',workerH:'कामदार',switchWorker:'कामदारमा जानुहोस्',app:'एप',language:'भाषा',how:'Palo कसरी चल्छ',reset:'डेमो रिसेट',
+  noApps:'तपाईंले अहिलेसम्म कतै आवेदन दिनुभएको छैन।',
+  myProfile:'मेरो प्रोफाइल',verified:'प्रमाणित',addVerified:'प्रमाणित ब्याज थप्नुहोस्',editProfile:'प्रोफाइल सम्पादन',jobTags:'कामका ट्याग',manage:'मिलाउनुहोस्',stats:'तथ्याङ्क',
+  shiftsN:'{n} सिफ्ट',ratingsN:'{n} रेटिङ',completion:'{n}% पूरा गरेको दर',endorsements:'{n} सिफारिस',minPay:'न्यूनतम ज्याला {r}/घण्टा',speaks:'{l} बोल्ने',
+  bio:'तपाईंबारे',minPayLabel:'प्रति घण्टा न्यूनतम ज्याला',save:'सेभ गर्नुहोस्',done:'भयो',
+  verifyTitle:'प्रमाणित ब्याज',verifyText:'व्यवसायले प्रमाणित कामदारलाई पहिले छान्छन्। वास्तविक एपमा तपाईंले नागरिकता वा राष्ट्रिय परिचयपत्रको फोटो र सेल्फी खिच्नुहुन्छ, र हामी एक दिनभित्र जाँच्छौं।',verifyBtn:'डेमो: जाँच पास गर्नुहोस्',
+  paidToYou:'तपाईंले पाएको',onItsWay:'आउँदै गरेको',noEarnings:'भुक्तानी भएका सिफ्ट यहाँ देखिन्छन्।',payoutQ:'व्यवसायले तपाईंलाई कहाँ तिरोस्?',
+  perMonth:'प्रति महिना',upTo:'{r} सम्म',full:'पूर्ण समय',part:'आंशिक समय',bSsf:'सामाजिक सुरक्षा कोष।',bMeals:'ड्युटीमा खाना।',bBonus:'दसैं बोनस।',jobDetails:'जागिरको विवरण',
+  j_applied:'आवेदन गयो। छनोटमा परे व्यवसायले फोन गर्छ।',j_short:'तपाईं छनोटमा पर्नुभयो। व्यवसायको फोन आउँछ।',applicantsN:'{n} आवेदक',
+  openShifts:'खुला सिफ्ट',verifiedVenue:'प्रमाणित व्यवसाय',
+  b_apps:'{n} आवेदक हेर्न बाँकी',b_app1:'1 आवेदक हेर्न बाँकी',b_hours:'{n} को {h} घण्टा स्वीकृत गर्नुहोस्',b_pay:'{n} लाई {r} तिर्नुहोस्',b_rate:'{n} लाई रेटिङ दिनुहोस्',
+  yourShifts:'तपाईंका सिफ्ट',past:'पुराना',filledOf:'{b} मध्ये {a} भरियो',allClear:'अहिले तपाईंले गर्नुपर्ने केही छैन।',noShiftsB:'अहिलेसम्म सिफ्ट छैन।',postFirst:'सिफ्ट पोस्ट गर्नुहोस्',
+  b_none:'अहिलेसम्म कसैले आवेदन दिएको छैन। नजिकका मिल्ने कामदारलाई सूचना गइसकेको छ।',applicantsH:'आवेदक',wages:'ज्याला',
+  offer:'सिफ्ट दिनुहोस्',pass:'नलिने',b_offered:'अफर पठाइयो। {n} को स्वीकृति पर्खँदै।',b_confirmed:'यो सिफ्टका लागि पक्का।',b_passed:'नलिइएको।',
+  skip:'डेमो: सिफ्टको अन्त्यमा जानुहोस्',switchToCheck:'चेक इन र चेक आउट गर्न कामदारमा जानुहोस्।',b_working:'अहिले काममा।',
+  approveBtn:'{h} घण्टा स्वीकृत, {r}',payBtn:'{r} तिर्नुहोस्',b_paid:'{r} {m} बाट तिरियो।',rateBtn:'{n} लाई रेटिङ',
+  cancelShift:'सिफ्ट रद्द गर्नुहोस्',cancelTitle:'यो सिफ्ट रद्द गर्ने?',cancelText:'आवेदन दिने सबैलाई जानकारी जान्छ।',keep:'सिफ्ट राख्नुहोस्',workedHere:'पहिले यहाँ काम गरेको',
+  tShift:'सिफ्ट',tJob:'स्थायी जागिर',role:'काम',date:'मिति',start:'सुरु',end:'अन्त्य',payHr:'प्रति घण्टा ज्याला',staffNeeded:'चाहिने कामदार',
+  pMeal:'खाना सहित',pDrop:'राति घर पुर्‍याउने',pUrgent:'तुरुन्त चाहिएको',notesPh:'कामदारका लागि जानकारी: काम के हो, पहिरन, कसलाई भेट्ने',
+  wagesLine:'{h} घण्टा, {r} का दरले, {n} जना',fee:'Palo शुल्क (10%)',youPay:'तपाईंले तिर्ने',
+  belowLegal:'आंशिक समयको कानुनी न्यूनतम रु 107/घण्टा हो।',badDate:'आज वा पछिको मिति छान्नुहोस्।',postBtn:'सिफ्ट पोस्ट गर्नुहोस्',
+  jobType:'किसिम',payFrom:'तलब देखि',payTo:'तलब सम्म',belowMonthly:'पूर्ण समयको तलब मासिक न्यूनतम रु 19,550 बाट सुरु हुन्छ।',badRange:'माथिल्लो तलब तल्लोभन्दा कम छ।',postJob:'जागिर विज्ञापन पोस्ट गर्नुहोस्',
+  jSsf:'सामाजिक सुरक्षा कोष',jMeals:'ड्युटीमा खाना',jBonus:'दसैं बोनस',jobNotesPh:'काम के हो, समय, कसका लागि उपयुक्त',
+  payTitle:'{n} लाई तिर्नुहोस्',payWith:'तिर्ने माध्यम',preferred:'रोजाइ',markPaid:'{r} तिरेको जनाउनुहोस्',demoMoney:'डेमो मात्र। वास्तविक पैसा चल्दैन।',
+  nearby:'नजिकका',offerAShift:'सिफ्ट अफर गर्नुहोस्',chooseShift:'सिफ्ट छान्नुहोस्',noOpen:'यो कामदारका लागि खुला सिफ्ट छैन। पहिले एउटा पोस्ट गर्नुहोस्।',
+  paymentsDue:'तिर्न बाँकी',payHistory:'भुक्तानीको इतिहास',hiring:'भर्ना',jobAds:'जागिर विज्ञापन',wagesPaid:'तिरेको ज्याला',total:'जम्मा',nothingDue:'तिर्न बाँकी केही छैन।',noHistory:'अहिलेसम्म भुक्तानी छैन।',noJobs:'अहिलेसम्म जागिर विज्ञापन छैन। पोस्ट ट्याबबाट राख्नुहोस्।',
+  shortlist:'छनोट गर्नुहोस्',shortlisted:'छनोटमा परेको।',noJobApps:'अहिलेसम्म आवेदक छैन।',
+  h1:'व्यवसायले ज्याला, समय र सुविधा राखेर सिफ्ट पोस्ट गर्छ।',h2:'नजिकका कामदारले देखेर आवेदन दिन्छन्।',h3:'व्यवसायले एक जना छानेर अफर पठाउँछ। कामदारले स्वीकार गर्छ।',
+  h4:'कामदारले व्यवसायमा चेक इन गर्छ, सकिएपछि चेक आउट गरी घण्टा पठाउँछ।',h5:'व्यवसायले घण्टा स्वीकृत गरी eSewa, Khalti, Fonepay QR, बैंक वा नगदबाट तिर्छ।',h6:'दुवैले एकअर्कालाई रेटिङ दिन्छन्। राम्रो रेटिङले धेरै अफर ल्याउँछ।',
+  howNote:'यो डेमो हो। व्यवसाय र व्यक्ति काल्पनिक हुन्, अरू खाताले केही सेकेन्डमा आफैं जवाफ दिन्छन्, र वास्तविक पैसा चल्दैन।',
+  tApplied:'{v} मा आवेदन गयो।',tOffer:'{v} ले तपाईंलाई सिफ्ट अफर गर्‍यो।',tOfferSent:'{n} लाई अफर पठाइयो।',tAccepted:'{n} ले स्वीकार गर्नुभयो। सिफ्ट पक्का भयो।',tAllSet:'पक्का भयो। {v} मा भेटौंला।',
+  tCheckin:'{v} मा चेक इन भयो।',tHours:'{v} लाई घण्टा पठाइयो।',tHoursIn:'{n} ले {h} घण्टा पठाउनुभयो।',tApproved:'{v} ले घण्टा स्वीकृत गर्‍यो।',tPaid:'{v} ले तपाईंलाई {r} तिर्‍यो।',tPaidV:'{n} लाई {r} तिरेको जनाइयो।',
+  tPosted:'सिफ्ट पोस्ट भयो। {n} जना मिल्ने कामदारलाई सूचना गयो।',tJobPosted:'जागिर विज्ञापन पोस्ट भयो।',tJobApplied:'{v} मा आवेदन पठाइयो।',tThanks:'रेटिङ पठाइयो।',tSaved:'सेभ भयो।',tVerified:'तपाईं प्रमाणित हुनुभयो।',
+  tModeBiz:'अब तपाईं {v} चलाउँदै हुनुहुन्छ।',tModeWorker:'अब तपाईं {n} को रूपमा काम गर्दै हुनुहुन्छ।',tReset:'डेमो रिसेट भयो।',tCancelled:'सिफ्ट रद्द भयो।'
+}};
+
+/* ---------- state ---------- */
+var S, ui, scrollMemo={};
+function pad(n){ return String(n).padStart(2,'0'); }
+function isoDay(off){ var d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+off); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function seed(){
+  var d=isoDay;
+  function E(w,st,x){ var o={w:w,st:st}; if(x) for(var k in x) o[k]=x[k]; return o; }
+  function Sh(id,venueId,role,day,start,end,rate,slots,perks,others,notes,eng){
+    return {id:id,venueId:venueId,role:role,day:day,start:start,end:end,rate:rate,slots:slots,meal:perks.indexOf('m')>=0,drop:perks.indexOf('d')>=0,urgent:perks.indexOf('u')>=0,others:others,notes:notes,eng:eng||[],cancelled:false};
+  }
+  return {
+    v:2,seedDay:d(0),lang:'en',meWorker:'w0',meVenue:'v0',seq:200,
+    workers:{
+      w0:{id:'w0',name:'Asmita Rai',area:'kupondole',roles:['barista','waiter'],minRate:150,rating:4.8,done:23,showUp:100,endorse:14,verified:false,langs:['Nepali','English','Hindi'],payout:'esewa',bio:'Two years on bar and floor at cafes in Jhamsikhel and Patan. Comfortable on a two-group machine and a busy till.'},
+      w1:{id:'w1',name:'Bikash Gurung',area:'thamel',roles:['bartender','waiter'],minRate:200,rating:4.9,done:61,showUp:98,endorse:40,verified:true,langs:['Nepali','English'],payout:'khalti',bio:'Five years behind bars in Thamel and Durbarmarg. Classic cocktails, fast on a busy well.'},
+      w2:{id:'w2',name:'Sujata Tamang',area:'patan',roles:['barista','cashier'],minRate:160,rating:4.7,done:34,showUp:97,endorse:19,verified:true,langs:['Nepali','English','Tamang'],payout:'esewa',bio:'Barista for three years. Latte art, pour-over, and I close the till without a rupee missing.'},
+      w3:{id:'w3',name:'Roshan Magar',area:'baneshwor',roles:['helper','cook','dish'],minRate:125,rating:4.6,done:18,showUp:94,endorse:8,verified:true,langs:['Nepali','Hindi'],payout:'fonepay',bio:'Kitchen hand moving up to the line. Momo, prep and the dish pit.'},
+      w4:{id:'w4',name:'Anisha Karki',area:'lazimpat',roles:['waiter','desk','banquet'],minRate:145,rating:4.8,done:47,showUp:99,endorse:27,verified:true,langs:['Nepali','English'],payout:'esewa',bio:'Floor and front desk. Four wedding seasons of banquet service.'},
+      w5:{id:'w5',name:'Dipesh Shrestha',area:'boudha',roles:['banquet','waiter'],minRate:135,rating:4.5,done:12,showUp:92,endorse:4,verified:false,langs:['Nepali','Newari'],payout:'khalti',bio:'Banquet and buffet service, mostly evenings and weekends.'},
+      w6:{id:'w6',name:'Pramila Thapa',area:'bhaktapur',roles:['house','dish'],minRate:120,rating:4.9,done:80,showUp:100,endorse:52,verified:true,langs:['Nepali'],payout:'bank',bio:'Housekeeping for hotels and lodges. Careful, quick and always on time.'}
+    },
+    venues:{
+      v0:{id:'v0',name:'Himal Brew Cafe',type:'Cafe',area:'jhamsikhel',rating:4.7,reviews:38,verified:true,alumni:['w2','w4','w6']},
+      v1:{id:'v1',name:'Thamel Rooftop',type:'Restaurant',area:'thamel',rating:4.5,reviews:64,verified:true},
+      v2:{id:'v2',name:'Boudha Momo Ghar',type:'Restaurant',area:'boudha',rating:4.6,reviews:29,verified:true},
+      v3:{id:'v3',name:'Shubha Banquet',type:'Party palace',area:'baneshwor',rating:4.3,reviews:112,verified:true},
+      v4:{id:'v4',name:'Durbar Lounge',type:'Bar',area:'durbarmarg',rating:4.4,reviews:51,verified:true},
+      v5:{id:'v5',name:'Patan Courtyard',type:'Hotel',area:'patan',rating:4.8,reviews:87,verified:true},
+      v6:{id:'v6',name:'Fewa Terrace',type:'Restaurant',area:'lakeside',rating:4.7,reviews:43,verified:true},
+      v7:{id:'v7',name:'Rapti Lodge',type:'Lodge',area:'sauraha',rating:4.6,reviews:22,verified:false}
+    },
+    shifts:[
+      Sh('s1','v1','waiter',d(0),'17:00','22:00',160,2,'mdu',6,'Dinner rush on the rooftop. Black trousers, we give you the apron. Ask for Kiran at the bar.',[E('w4','confirmed')]),
+      Sh('s11','v4','bartender',d(0),'19:00','01:00',230,1,'du',3,'Live music night. You need to know classic cocktails and work a busy well.'),
+      Sh('s2','v2','helper',d(1),'10:00','15:00',135,1,'m',2,'Momo prep and the steaming station.'),
+      Sh('s4','v4','waiter',d(1),'18:00','23:30',190,1,'d',5,'Table service in the lounge. Smart black shirt.',[E('w0','offered')]),
+      Sh('s3','v3','banquet',d(2),'16:00','23:00',145,12,'md',9,'Wedding reception, about 600 guests. Buffet service and clearing.',[E('w5','confirmed'),E('w4','applied')]),
+      Sh('s12','v3','dish',d(2),'17:00','23:30',125,4,'md',1,'Dish station for the wedding reception.'),
+      Sh('s5','v5','barista',d(3),'06:30','11:30',185,1,'m',4,'Breakfast service in the courtyard cafe on a two-group machine.',[E('w0','confirmed')]),
+      Sh('s8','v5','desk',d(4),'14:00','22:00',175,1,'m',2,'Evening front desk cover. Check-ins, phone and guest requests.'),
+      Sh('s13','v1','waiter',d(5),'11:00','16:00',150,1,'m',7,'Lunch service on the rooftop.',[E('w0','applied')]),
+      Sh('s9','v6','waiter',d(2),'12:00','18:00',155,2,'m',3,'Lakeside lunch and sunset service.'),
+      Sh('s10','v7','house',d(5),'07:00','13:00',140,2,'m',0,'Room turnover for a tour group checkout.'),
+      Sh('s6','v1','barista',d(-3),'08:00','13:00',170,1,'m',0,'Morning coffee bar.',[E('w0','paid',{hours:5,method:'esewa',wRate:5,vRate:5})]),
+      Sh('s7','v2','waiter',d(-1),'17:00','21:00',150,1,'m',0,'Dinner service.',[E('w0','paid',{hours:4,method:'esewa',vRate:5})]),
+      Sh('h1','v0','barista',d(1),'07:00','12:00',180,1,'m',0,'Morning rush on the bar. Flat whites and pour-overs.',[E('w2','applied',{note:'I pull shots every day at my current cafe and I am free tomorrow morning.'}),E('w4','applied')]),
+      Sh('h2','v0','waiter',d(2),'12:00','17:00',150,2,'m',0,'Saturday lunch on the terrace.',[E('w4','confirmed')]),
+      Sh('h6','v0','cashier',d(3),'15:00','20:00',155,1,'',0,'Counter and till for the evening.'),
+      Sh('h3','v0','helper',d(0),'09:00','14:00',135,1,'m',0,'Prep for the lunch menu.',[E('w3','submitted',{hours:5})]),
+      Sh('h4','v0','barista',d(-1),'07:00','13:00',180,1,'m',0,'Morning rush on the bar.',[E('w2','approved',{hours:6})]),
+      Sh('h5','v0','dish',d(-4),'16:00','21:00',125,1,'m',0,'Evening dish station.',[E('w6','paid',{hours:5,method:'bank',wRate:5,vRate:5})])
+    ],
+    jobs:[
+      {id:'j1',venueId:'v5',role:'desk',type:'full',min:24000,max:28000,ssf:true,meals:true,bonus:true,notes:'Six days a week on a rotating roster. Good spoken English needed.',apps:[]},
+      {id:'j2',venueId:'v1',role:'cook',type:'full',min:28000,max:35000,ssf:true,meals:true,bonus:true,notes:'Continental line cook for a 90-seat rooftop. Two years on a hot line.',apps:[]},
+      {id:'j3',venueId:'v0',role:'barista',type:'part',min:14000,max:16000,ssf:false,meals:true,bonus:true,notes:'Four hours each morning, Sunday to Friday.',apps:[{w:'w2',st:'applied'}]},
+      {id:'j4',venueId:'v3',role:'banquet',type:'full',min:30000,max:38000,ssf:true,meals:true,bonus:true,notes:'Banquet captain to run a floor team of fifteen through the wedding season.',apps:[]}
+    ]
+  };
+}
+function defForm(){ return {role:'waiter',day:isoDay(1),start:'17:00',end:'22:00',rate:150,slots:1,meal:true,drop:false,urgent:false,notes:''}; }
+function defJob(){ return {role:'waiter',type:'full',min:22000,max:26000,ssf:true,meals:true,bonus:true,notes:''}; }
+function resetUi(){ ui={mode:'worker',tab:{worker:'home',biz:'home'},stack:[],sheet:null,radius:5,fRole:'all',seg:'shift',form:defForm(),jform:defJob(),tmp:{roles:[],area:'kupondole'},gate:null,auth:{name:'',email:'',password:'',err:''},vform:{name:'',kind:'Cafe',area:'thamel'}}; scrollMemo={}; }
+function curLang(){ try{ var l=localStorage.getItem(LANG_KEY); if(l==='ne'||l==='en') return l; }catch(e){} return 'en'; }
+function blank(){ return {v:2,live:false,lang:curLang(),meWorker:null,meVenue:null,workers:{},venues:{},shifts:[],jobs:[],blocked:[]}; }
+function dayDiff(iso){ var a=new Date(isoDay(0)+'T12:00:00'), b=new Date(iso+'T12:00:00'); return Math.round((b-a)/86400000); }
+function load(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var o=JSON.parse(raw); if(o&&o.v===2&&o.seedDay&&dayDiff(o.seedDay)>-3&&o.shifts&&o.workers) return o; } }catch(e){}
+  return seed();
+}
+function save(){ if(!S||S.live||LIVE_OK) return; try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function t(k,vars){ var s=T[S.lang]&&T[S.lang][k]; if(s==null) s=T.en[k]; if(s==null) s=k; if(vars) for(var x in vars) s=s.split('{'+x+'}').join(vars[x]); return s; }
+function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+function fmtRs(n){ return (S.lang==='ne'?'रु ':'Rs ')+Math.round(n).toLocaleString('en-IN'); }
+function fmtTime(hm){ var p=hm.split(':'), h=+p[0]; return (h%12||12)+':'+p[1]+' '+(h>=12?'pm':'am'); }
+function hoursBetween(a,b){ var p=a.split(':'), q=b.split(':'), d=(+q[0]*60+ +q[1])-(+p[0]*60+ +p[1]); if(d<=0) d+=1440; return d/60; }
+function fmtH(h){ return String(Math.round(h*10)/10); }
+function hrsTxt(h){ return h===1?t('hr1'):t('hrs',{h:fmtH(h)}); }
+function timeRange(sh){ return fmtTime(sh.start)+' – '+fmtTime(sh.end); }
+function dayLabel(iso){ var d=new Date(iso+'T12:00:00'); return WD[S.lang][d.getDay()]+' '+d.getDate()+' '+MON[S.lang][d.getMonth()]; }
+function km(a,b){ var A=AREAS[a],B=AREAS[b]; if(!A||!B||A.c!==B.c) return null; var R=6371,r=Math.PI/180,dLat=(B.lat-A.lat)*r,dLng=(B.lng-A.lng)*r; var x=Math.pow(Math.sin(dLat/2),2)+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.pow(Math.sin(dLng/2),2); return 2*R*Math.asin(Math.sqrt(x)); }
+function kmTxt(d){ return String(Math.max(1,Math.round(d))); }
+function roleName(r){ var o=ROLES[r]; return o?(o[S.lang]||o.en):r; }
+function areaName(a){ return AREAS[a]?AREAS[a].n:a; }
+function areaFull(a){ var A=AREAS[a]; if(!A) return a||''; return A.d?A.n+', '+A.d:A.n; }
+function payName(m){ var o=PAYM[m]; return o?(o[S.lang]||o.en):m; }
+function meW(){ return S.workers[S.meWorker]; }
+function meV(){ return S.venues[S.meVenue]; }
+function shiftById(id){ for(var i=0;i<S.shifts.length;i++) if(S.shifts[i].id===id) return S.shifts[i]; return null; }
+function jobById(id){ for(var i=0;i<S.jobs.length;i++) if(S.jobs[i].id===id) return S.jobs[i]; return null; }
+function engOf(sh,w){ for(var i=0;i<sh.eng.length;i++) if(sh.eng[i].w===w) return sh.eng[i]; return null; }
+function filled(sh){ if(sh.filledN!=null) return sh.filledN; return sh.eng.filter(function(e){ return LIVE.indexOf(e.st)>=0; }).length; }
+function isOpen(sh){ return !sh.cancelled&&filled(sh)<sh.slots&&dayDiff(sh.day)>=0; }
+function hoursOf(sh){ return hoursBetween(sh.start,sh.end); }
+function initials(n){ return String(n||'?').trim().split(/\s+/).map(function(x){ return x.charAt(0).toUpperCase(); }).slice(0,2).join('')||'?'; }
+function getPath(path){ var o={ui:ui,S:S}, p=path.split('.'); for(var i=0;i<p.length;i++){ if(o==null) return undefined; o=o[p[i]]; } return o; }
+function setPath(path,val){ var o={ui:ui,S:S}, p=path.split('.'); for(var i=0;i<p.length-1;i++) o=o[p[i]]; o[p[p.length-1]]=val; }
+function alumni(wid){ var v=meV(); if(!v) return false; if(v.alumni&&v.alumni.indexOf(wid)>=0) return true; return S.shifts.some(function(sh){ if(sh.venueId!==v.id) return false; var e=engOf(sh,wid); return e&&e.st==='paid'; }); }
+function bySoon(a,b){ return a.day===b.day?(a.start<b.start?-1:1):(a.day<b.day?-1:1); }
+function attrs(o){ var s=''; for(var k in o) if(o[k]!=null) s+=' data-'+k+'="'+esc(o[k])+'"'; return s; }
+
+var ICON={
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  brief:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 012-2h2a2 2 0 012 2v1.5"/>',
+  dots:'<path stroke-width="2.8" d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
+  plus:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M15.5 5.6a3.2 3.2 0 010 5.8M17.5 13.8c2.1.6 3.5 2.4 3.5 5.2"/>',
+  back:'<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  right:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  down:'<path d="M5.5 9L12 15.5 18.5 9"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  pin:'<path d="M12 21s6.5-5.8 6.5-10.6a6.5 6.5 0 10-13 0C5.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/>',
+  star:'<path fill="currentColor" stroke="none" d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.8 6.4 20l1.3-6.3-4.8-4.3 6.4-.7z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  bell:'<path d="M6.5 16.5V11a5.5 5.5 0 0111 0v5.5l1.5 2h-14z"/><path d="M10.5 20.5a1.5 1.5 0 003 0"/>',
+  wallet:'<rect x="3.5" y="6" width="17" height="12.5" rx="2.5"/><path d="M3.5 10h17M15.5 14.2h1.5"/>',
+  chart:'<path d="M4 5v14h16"/><path d="M7.5 14.5l3.5-3.5 3 2.5 4.5-5.5"/>',
+  store:'<path d="M4.5 9.5l1.5-5h12l1.5 5"/><path d="M5.5 12v7h13v-7"/><path d="M4.5 9.5a2.5 2.5 0 005 0 2.5 2.5 0 005 0 2.5 2.5 0 005 0"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.5 5.3 3.5 8.5s-1 6.2-3.5 8.5c-2.5-2.3-3.5-5.3-3.5-8.5s1-6.2 3.5-8.5z"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path stroke-width="2.6" d="M12 7.7h.01"/>',
+  reset:'<path d="M5 12a7 7 0 102.3-5.2"/><path d="M5 4.5V8h3.5"/>',
+  user:'<circle cx="12" cy="8.5" r="3.7"/><path d="M5 20c0-3.7 3.1-6 7-6s7 2.3 7 6"/>',
+  shield:'<path d="M12 3l7.5 2.8v5.7c0 4.3-3 7.6-7.5 8.7-4.5-1.1-7.5-4.4-7.5-8.7V5.8z"/><path d="M8.7 12l2.3 2.3 4.3-4.6"/>',
+  award:'<circle cx="12" cy="9.5" r="5"/><path d="M9 13.8L7.5 20.5 12 18l4.5 2.5L15 13.8"/>',
+  exit:'<path d="M13.5 5H7.5a2 2 0 00-2 2v10a2 2 0 002 2h6"/><path d="M11 12h9M17 8.5l3.5 3.5-3.5 3.5"/>',
+  flag:'<path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2 4 2 4h-11"/>',
+  ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 014.9.6c0 1.6-2.5 2.1-2.5 3.6"/><path d="M12 17h.01"/>',
+  doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  ext:'<path d="M14 5h5v5"/><path d="M19 5l-8.5 8.5"/><path d="M17 14v5H5V7h5"/>'
+};
+function ico(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'; }
+function tile(iso){ var d=new Date(iso+'T12:00:00'); return '<div class="tile"><span>'+WD[S.lang][d.getDay()]+'</span><b>'+d.getDate()+'</b><span>'+MON[S.lang][d.getMonth()]+'</span></div>'; }
+function mono(name){ return '<div class="tile mono" aria-hidden="true">'+esc(initials(name))+'</div>'; }
+function av(name,size){ return '<div class="av '+size+'" aria-hidden="true">'+esc(initials(name))+'</div>'; }
+function rating(n){ return '<span class="star">★</span> '+(Math.round(n*100)/100).toFixed(2); }
+function shiftsTxt(n){ return n===1?t('shift1'):t('shiftsN',{n:n}); }
+function ratingsTxt(n){ return n===1?t('rating1'):t('ratingsN',{n:n}); }
+function wRating(w){ return w.done>0?rating(w.rating)+' ('+shiftsTxt(w.done)+')':t('newHere'); }
+function vRating(v){ return v.reviews>0?rating(v.rating)+' ('+ratingsTxt(v.reviews)+')':t('newHere'); }
+function vn(v){ return v?(v.demo&&S.live?v.name+' ('+t('demoTag')+')':v.name):''; }
+function blocked(id){ return !!(S.blocked&&S.blocked.indexOf(id)>=0); }
+function linkRow(icon,text,url){ return '<a class="rowi" href="'+url+'" target="_blank" rel="noopener">'+ico(icon)+'<span>'+esc(text)+'</span><span class="end">'+ico('ext')+'</span></a>'; }
+function legalLine(){ return t('agreeLine',{t:'<a href="'+SITE+'terms/" target="_blank" rel="noopener">'+esc(t('termsLink'))+'</a>',p:'<a href="'+SITE+'privacy/" target="_blank" rel="noopener">'+esc(t('privacyLink'))+'</a>'}); }
+function safetyRows(o){
+  var isB=blocked(o.id), h='';
+  h+='<button type="button" class="rowi" data-act="sheet" data-sheet="report"'+attrs(o.kind==='venue'?{v:o.id}:{u:o.id})+'>'+ico('flag')+'<span>'+esc(o.kind==='venue'?t('reportVenue'):t('reportPerson',{n:o.name}))+'</span></button>';
+  h+='<button type="button" class="rowi" data-act="'+(isB?'unblock':'sheet')+'" data-sheet="block"'+attrs(o.kind==='venue'?{v:o.id,n:o.name}:{u:o.id,n:o.name})+'>'+ico('ban')+'<span>'+esc(o.kind==='venue'?t(isB?'unblockVenue':'blockVenue'):t(isB?'unblockPerson':'blockPerson',{n:o.name}))+'</span></button>';
+  return label('safety')+'<div class="rows safety">'+h+'</div>';
+}
+function statusRow(kind,text){ return '<div class="status s-'+kind+'"><span class="sdot">'+ico({wait:'clock',act:'bell',good:'check',off:'x'}[kind])+'</span><span>'+esc(text)+'</span></div>'; }
+function card(kind,id,lead,a,b,status,dim){
+  return '<div class="card item'+(dim?' dim':'')+'" role="button" tabindex="0" data-act="open" data-kind="'+kind+'" data-id="'+id+'"><div class="item-main">'+lead+
+    '<div class="item-mid"><b>'+esc(a[0])+'</b><span>'+esc(a[1])+'</span><span class="m">'+esc(a[2])+'</span></div>'+
+    '<div class="item-end"><b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span><span class="m">'+esc(b[2])+'</span></div></div>'+(status||'')+'</div>';
+}
+function top(title,close){ return '<div class="top"><button type="button" class="round" data-act="'+(close?'close':'back')+'" aria-label="'+esc(t(close?'close':'back'))+'">'+ico(close?'x':'back')+'</button><h1>'+esc(title)+'</h1><span></span></div>'; }
+function wordmark(){ return '<svg class="wordmark" viewBox="-11 -1012 2303 1012" role="img" aria-label="Palo"><path d="'+WM+'"/></svg>'; }
+function brand(){ return '<header class="brand">'+wordmark()+(ui.mode==='biz'&&meV()?'<span class="m">'+esc(meV().name)+'</span>':'')+'</header>'; }
+function label(k){ return '<div class="label">'+t(k)+'</div>'; }
+function row(icon,text,act,data,end,dot,sub){ return '<button type="button" class="rowi" data-act="'+act+'"'+attrs(data||{})+'>'+ico(icon)+'<span>'+esc(text)+(sub?'<span class="m sub">'+esc(sub)+'</span>':'')+'</span><span class="end">'+(dot?'<i class="ndot"></i>':'')+(end?esc(end):'')+ico('right')+'</span></button>'; }
+function opt(text,sel,act,data,sub){ return '<button type="button" class="rowi" role="radio" aria-checked="'+(sel?'true':'false')+'" data-act="'+act+'"'+attrs(data)+'><span>'+esc(text)+(sub?'<span class="m sub">'+esc(sub)+'</span>':'')+'</span>'+(sel?'<span class="end on">'+ico('check')+'</span>':'')+'</button>'; }
+function btn(text,act,data,cls,disabled){ return '<button type="button" class="btn'+(cls?' '+cls:'')+'" data-act="'+act+'"'+attrs(data||{})+(disabled?' disabled':'')+'>'+esc(text)+'</button>'; }
+function sw(path,labelId){ return '<button type="button" class="sw" role="switch" aria-checked="'+(getPath(path)?'true':'false')+'" aria-labelledby="'+labelId+'" data-act="toggle" data-path="'+path+'"></button>'; }
+function stepper(path,shown,d,min,max){ return '<div class="step"><button type="button" data-act="step" data-path="'+path+'" data-d="-'+d+'" data-min="'+min+'" data-max="'+max+'" aria-label="−">−</button><output>'+esc(shown)+'</output><button type="button" data-act="step" data-path="'+path+'" data-d="'+d+'" data-min="'+min+'" data-max="'+max+'" aria-label="+">+</button></div>'; }
+function empty(text,btnText,act,data){ return '<div class="empty"><p>'+esc(text)+'</p>'+(btnText?btn(btnText,act,data):'')+'</div>'; }
+function selectOpts(map,sel,fn){ return Object.keys(map).map(function(k){ return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(fn(k))+'</option>'; }).join(''); }
+
+/* ---------- derived ---------- */
+function myEngs(){ var out=[]; S.shifts.forEach(function(sh){ var e=engOf(sh,S.meWorker); if(e&&e.st!=='withdrawn') out.push({sh:sh,e:e}); }); return out; }
+function wNeeds(){ return myEngs().filter(function(x){ return !x.sh.cancelled&&(x.e.st==='offered'||x.e.st==='working'||(x.e.st==='paid'&&!x.e.wRate)); }); }
+function vShifts(){ return S.shifts.filter(function(s){ return s.venueId===S.meVenue; }); }
+function vNeeds(){
+  var out=[];
+  vShifts().forEach(function(sh){
+    if(sh.cancelled) return;
+    var apps=sh.eng.filter(function(e){ return e.st==='applied'; });
+    if(apps.length&&isOpen(sh)) out.push({k:'apps',sh:sh,n:apps.length});
+    sh.eng.forEach(function(e){
+      if(e.st==='submitted') out.push({k:'hours',sh:sh,e:e});
+      else if(e.st==='approved') out.push({k:'pay',sh:sh,e:e});
+      else if(e.st==='paid'&&!e.vRate) out.push({k:'rate',sh:sh,e:e});
+    });
+  });
+  return out;
+}
+function wStatus(sh,e){
+  var v=S.venues[sh.venueId];
+  if(sh.cancelled) return ['off',t('s_cancelled')];
+  switch(e.st){
+    case 'applied': return ['wait',t('s_applied')];
+    case 'offered': return ['act',t('s_offered',{v:v.name})];
+    case 'confirmed': return ['good',t('s_confirmed')];
+    case 'working': return ['act',t('s_working')];
+    case 'submitted': return ['wait',t('s_submitted',{h:fmtH(e.hours)})];
+    case 'approved': return ['wait',t('s_approved',{r:fmtRs(e.hours*sh.rate),m:payName(meW().payout)})];
+    case 'paid': return e.wRate?['good',t('s_paid',{r:fmtRs(e.hours*sh.rate)})]:['act',t('s_rate',{r:fmtRs(e.hours*sh.rate),v:v.name})];
+    case 'declined': return ['off',t('s_declined')];
+    default: return ['off',t('s_withdrawn')];
+  }
+}
+
+/* ---------- worker screens ---------- */
+function wCard(sh,withStatus){
+  var v=S.venues[sh.venueId], d=km(meW().area,v.area), h=hoursOf(sh), e=engOf(sh,S.meWorker), st='', dim=false;
+  if(withStatus&&e&&e.hours!=null) h=e.hours;
+  if(withStatus&&e){ var s=wStatus(sh,e); st=statusRow(s[0],s[1]); dim=s[0]==='off'||(e.st==='paid'&&!!e.wRate); }
+  return card('shift',sh.id,tile(sh.day),[vn(v),timeRange(sh),roleName(sh.role)],[fmtRs(h*sh.rate),hrsTxt(h),d!=null?t('away',{k:kmTxt(d)}):areaName(v.area)],st,dim);
+}
+function wHome(){
+  var g={need:[],up:[],wait:[],done:[]};
+  myEngs().forEach(function(x){
+    var s=x.e.st;
+    if(x.sh.cancelled||s==='declined'||(s==='paid'&&x.e.wRate)) g.done.push(x);
+    else if(s==='offered'||s==='working'||s==='paid') g.need.push(x);
+    else if(s==='confirmed') g.up.push(x);
+    else g.wait.push(x);
+  });
+  function sec(k,list,rev){ if(!list.length) return ''; list.sort(function(a,b){ return rev?bySoon(b.sh,a.sh):bySoon(a.sh,b.sh); }); return label(k)+list.map(function(x){ return wCard(x.sh,true); }).join(''); }
+  var h=brand();
+  if(!g.need.length&&!g.up.length&&!g.wait.length) h+=empty(t('homeEmpty'),t('findShifts'),'tab',{tab:'shifts'});
+  return h+sec('needsYou',g.need)+sec('upcoming',g.up)+sec('waiting',g.wait)+sec('recent',g.done,true);
+}
+function feedList(){
+  var me=meW();
+  return S.shifts.filter(function(sh){
+    if(!isOpen(sh)||blocked(sh.venueId)) return false;
+    var d=km(me.area,S.venues[sh.venueId].area); if(d==null||(ui.radius&&d>ui.radius)) return false;
+    var e=engOf(sh,me.id); if(e&&e.st!=='withdrawn') return false;
+    if(ui.fRole==='mine') return me.roles.indexOf(sh.role)>=0;
+    return ui.fRole==='all'||sh.role===ui.fRole;
+  }).sort(bySoon);
+}
+function wFeed(){
+  var me=meW(), list=feedList(), roleLb=ui.fRole==='all'?t('allRoles'):ui.fRole==='mine'?t('myTags'):roleName(ui.fRole);
+  return brand()+
+    '<button type="button" class="field" data-act="sheet" data-sheet="area">'+ico('pin')+'<span>'+esc(areaFull(me.area))+'</span></button>'+
+    '<div class="pills"><button type="button" class="pill'+(ui.radius?' on':'')+'" data-act="sheet" data-sheet="radius">'+(ui.radius?t('within',{n:ui.radius}):t('anyDist'))+ico('down')+'</button>'+
+    '<button type="button" class="pill'+(ui.fRole!=='all'?' on':'')+'" data-act="sheet" data-sheet="role">'+esc(roleLb)+ico('down')+'</button></div>'+
+    (list.length?list.map(function(sh){ return wCard(sh,false); }).join(''):empty(t('noShifts')));
+}
+function jobCard(j){
+  var v=S.venues[j.venueId], mine=j.apps.filter(function(a){ return a.w===S.meWorker; })[0], st='';
+  if(ui.mode==='worker'&&mine) st=statusRow(mine.st==='shortlisted'?'good':'wait',t(mine.st==='shortlisted'?'j_short':'j_applied'));
+  var a=ui.mode==='biz'?[roleName(j.role),t(j.type),t('applicantsN',{n:j.apps.length})]:[vn(v),roleName(j.role),t(j.type)];
+  return card('job',j.id,mono(v.name),a,[fmtRs(j.min),t('upTo',{r:fmtRs(j.max)}),t('perMonth')],st,false);
+}
+function wJobs(){ return brand()+S.jobs.filter(function(j){ return !blocked(j.venueId); }).map(jobCard).join(''); }
+function jobDetail(j){
+  var v=S.venues[j.venueId], d=km(meW().area,v.area), notes='';
+  if(j.notes) notes+='<p>'+esc(j.notes)+'</p>';
+  if(j.ssf) notes+='<p>'+t('bSsf')+'</p>'; if(j.meals) notes+='<p>'+t('bMeals')+'</p>'; if(j.bonus) notes+='<p>'+t('bBonus')+'</p>';
+  return '<div class="card detail">'+
+    (ui.mode==='worker'?'<div class="d-venue" role="button" tabindex="0" data-act="open" data-kind="venue" data-id="'+v.id+'">'+mono(v.name)+'<div class="grow"><b>'+esc(vn(v))+'</b><span class="m">'+esc(d!=null?t('kmIn',{k:kmTxt(d),a:areaName(v.area)}):t('inArea',{a:areaFull(v.area)}))+'</span></div>'+ico('right')+'</div>':'')+
+    '<div class="d-row"><div><b class="h2">'+esc(roleName(j.role))+'</b><span class="m">'+t(j.type)+'</span></div><div class="end"><b class="total">'+fmtRs(j.min)+'</b><span class="m">'+esc(t('upTo',{r:fmtRs(j.max)}))+' '+t('perMonth')+'</span></div></div>'+
+    (notes?'<div class="d-notes">'+notes+'</div>':'')+'</div>';
+}
+function wJob(id){
+  var j=jobById(id); if(!j) return top(t('jobDetails'));
+  var mine=j.apps.filter(function(a){ return a.w===S.meWorker; })[0];
+  return top(t('jobDetails'))+(mine?'<div class="card banner">'+statusRow(mine.st==='shortlisted'?'good':'wait',t(mine.st==='shortlisted'?'j_short':'j_applied'))+'</div>':'')+jobDetail(j);
+}
+function wJobCta(id){ var j=jobById(id); if(!j||j.apps.some(function(a){ return a.w===S.meWorker; })) return ''; return btn(t('apply'),'wApplyJob',{id:id}); }
+function shiftSummary(sh,forSheet){
+  var v=S.venues[sh.venueId], d=km(meW().area,v.area), h=hoursOf(sh);
+  var where=esc(d!=null?t('kmIn',{k:kmTxt(d),a:areaName(v.area)}):t('inArea',{a:areaFull(v.area)}));
+  var venue=forSheet?'<div class="d-venue">'+mono(v.name)+'<div class="grow"><b>'+esc(vn(v))+'</b><span class="m">'+where+'</span></div></div>'
+    :'<div class="d-venue" role="button" tabindex="0" data-act="open" data-kind="venue" data-id="'+v.id+'">'+mono(v.name)+'<div class="grow"><b>'+esc(vn(v))+'</b><span class="m">'+where+'</span></div>'+ico('right')+'</div>';
+  return venue+
+    '<div class="d-row"><div><b class="h2">'+esc(roleName(sh.role))+'</b><span class="m">'+t('oneShift')+'</span></div><div class="end"><b class="total">'+fmtRs(h*sh.rate)+'</b><span class="m">'+t('estTotal')+'</span></div></div>'+
+    '<div class="d-row">'+tile(sh.day)+'<div class="end"><b>'+esc(timeRange(sh))+'</b><span class="m">'+esc(hrsTxt(h))+', '+fmtRs(sh.rate)+t('perH')+'</span></div></div>';
+}
+function wShift(id){
+  var sh=shiftById(id); if(!sh) return top(t('shiftDetails'));
+  var e=engOf(sh,S.meWorker), out=top(t('shiftDetails')), notes='';
+  if(e&&e.st==='withdrawn') e=null;
+  if(e||sh.cancelled){ var s=wStatus(sh,e||{}); out+='<div class="card banner">'+statusRow(s[0],s[1])+'</div>'; }
+  else if(!isOpen(sh)) out+='<div class="card banner">'+statusRow('off',t('s_filled'))+'</div>';
+  if(sh.notes) notes+='<p>'+esc(sh.notes)+'</p>';
+  if(sh.meal) notes+='<p>'+t('meal')+'</p>'; if(sh.drop) notes+='<p>'+t('drop')+'</p>'; if(sh.urgent&&isOpen(sh)) notes+='<p>'+t('urgent')+'</p>';
+  out+='<div class="card detail">'+shiftSummary(sh,false)+(notes?'<div class="d-notes">'+notes+'</div>':'')+'</div>';
+  if(!sh.cancelled&&(!e||['applied','offered','confirmed'].indexOf(e.st)>=0)){
+    var n=sh.applicantsN!=null?sh.applicantsN:sh.others+sh.eng.filter(function(x){ return x.st!=='withdrawn'; }).length;
+    out+='<ul class="facts"><li>'+ico('users')+'<span>'+(n===0?t('noApplicantsYet'):n===1?t('applicant1'):t('applicants',{n:n}))+'</span></li><li>'+ico('info')+'<span>'+t('policy')+'</span></li></ul>';
+  }
+  if(sh.venueId!==S.meVenue) out+='<button type="button" class="link" data-act="sheet" data-sheet="report" data-v="'+sh.venueId+'" data-id="'+sh.id+'">'+t('reportShift')+'</button>';
+  return out;
+}
+function wShiftCta(id){
+  var sh=shiftById(id); if(!sh||sh.cancelled) return '';
+  var e=engOf(sh,S.meWorker), v=S.venues[sh.venueId];
+  if(!e||e.st==='withdrawn') return isOpen(sh)?btn(t('apply'),'sheet',{sheet:'apply',id:id}):'';
+  switch(e.st){
+    case 'applied': return btn(t('withdraw'),'wWithdraw',{id:id},'alt');
+    case 'offered': return btn(t('accept'),'wAccept',{id:id})+'<button type="button" class="link" data-act="wDecline" data-id="'+id+'">'+t('decline')+'</button>';
+    case 'confirmed': return btn(t('checkin'),'wCheckin',{id:id})+(S.live?'':'<p class="hint">'+t('demoCheckin')+'</p>');
+    case 'working': return btn(t('checkout'),'sheet',{sheet:'hours',id:id});
+    case 'paid': return e.wRate?'':btn(t('rateVenue',{v:v.name}),'sheet',{sheet:'rate',id:id,who:'venue'});
+    default: return '';
+  }
+}
+function venueView(id){
+  var v=S.venues[id], me=meW();
+  var open=S.shifts.filter(function(sh){ var e=engOf(sh,me.id); return sh.venueId===id&&isOpen(sh)&&(!e||e.st==='withdrawn'); }).sort(bySoon);
+  if(blocked(id)) open=[];
+  return top(vn(v))+(blocked(id)?'<div class="card banner">'+statusRow('off',t('blockedNote',{n:v.name}))+'</div>':'')+'<div class="hero">'+av(v.name,'xl')+'<b>'+esc(vn(v))+'</b><span class="m">'+esc(v.type)+', '+esc(areaFull(v.area))+'</span></div>'+
+    '<div class="rows"><div class="rowi">'+ico('star')+'<span>'+(v.reviews>0?(Math.round(v.rating*100)/100).toFixed(2)+' ('+ratingsTxt(v.reviews)+')':t('newHere'))+'</span></div>'+
+    (v.verified?'<div class="rowi">'+ico('shield')+'<span>'+t('verifiedVenue')+'</span></div>':'')+'</div>'+
+    (v.demo&&S.live?'<p class="para m">'+t('demoVenueNote')+'</p>':'')+
+    (open.length?label('openShifts')+open.map(function(sh){ return wCard(sh,false); }).join(''):'')+
+    (id===S.meVenue?'':safetyRows({kind:'venue',id:id,name:v.name}));
+}
+function wMore(){
+  var me=meW();
+  return brand()+
+    '<div class="card who" role="button" tabindex="0" data-act="open" data-kind="profile" data-id="me">'+av(me.name,'lg')+'<div><b>'+esc(me.name)+'</b><span class="m">'+wRating(me)+'</span></div>'+ico('right')+'</div>'+
+    label('applications')+'<div class="rows">'+row('clock',t('shiftApps'),'open',{kind:'apps',id:'x'})+row('brief',t('jobApps'),'open',{kind:'japps',id:'x'})+'</div>'+
+    label('paymentsH')+'<div class="rows">'+row('wallet',t('payoutDetails'),'open',{kind:'payout',id:'x'},payName(me.payout))+row('chart',t('earnings'),'open',{kind:'earn',id:'x'})+'</div>'+
+    label('business')+'<div class="rows">'+(meV()?row('store',meV().name,'mode',{mode:'biz'},'',vNeeds().length>0,t('switchBiz')):row('store',t('addBusiness'),'sheet',{sheet:'venue'}))+'</div>'+appRows();
+}
+function appRows(){
+  var nb=(S.blocked||[]).length;
+  var h=label('about')+'<div class="rows">'+linkRow('help',t('help'),SITE+'support/')+linkRow('doc',t('privacy'),SITE+'privacy/')+linkRow('doc',t('terms2'),SITE+'terms/')+row('ban',t('blockedH'),'openBlocks',{},nb?String(nb):'')+'</div>';
+  h+=label('app')+'<div class="rows">'+row('globe',t('language'),'sheet',{sheet:'lang'},S.lang==='ne'?'नेपाली':'English')+row('info',t('how'),'open',{kind:'how',id:'x'});
+  if(S.live) return h+'</div>'+label('account')+'<div class="rows"><button type="button" class="rowi" data-act="signOut">'+ico('exit')+'<span>'+t('signOut')+'<span class="m sub">'+esc(session&&session.user?session.user.email:'')+'</span></span></button>'+
+    '<button type="button" class="rowi accent" data-act="sheet" data-sheet="delete">'+ico('x')+'<span>'+t('deleteAccount')+'</span></button></div>';
+  h+='<button type="button" class="rowi accent" data-act="reset">'+ico('reset')+'<span>'+t('reset')+'</span></button>';
+  if(LIVE_OK) h+='<button type="button" class="rowi" data-act="exitDemo">'+ico('exit')+'<span>'+t('exitDemo')+'</span></button>';
+  return h+'</div>';
+}
+function wApps(){
+  var list=myEngs().sort(function(a,b){ return bySoon(b.sh,a.sh); });
+  return top(t('applications'))+(list.length?list.map(function(x){ return wCard(x.sh,true); }).join(''):empty(t('noApps'),t('findShifts'),'tab',{tab:'shifts'}));
+}
+function wJobApps(){
+  var list=S.jobs.filter(function(j){ return j.apps.some(function(a){ return a.w===S.meWorker; }); });
+  return top(t('applications'))+(list.length?list.map(jobCard).join(''):empty(t('noApps')));
+}
+function wPayout(){
+  var me=meW();
+  return top(t('payoutDetails'))+'<p class="para m">'+t('payoutQ')+'</p><div class="rows" role="radiogroup">'+['esewa','khalti','fonepay','bank'].map(function(m){ return opt(payName(m),me.payout===m,'pick',{key:'payout',val:m}); }).join('')+'</div>';
+}
+function wEarn(){
+  var paid=0, pend=0, list=[];
+  myEngs().forEach(function(x){ if(x.sh.cancelled||x.e.hours==null) return; var a=x.e.hours*x.sh.rate; if(x.e.st==='paid'){ paid+=a; list.push(x); } else if(x.e.st==='submitted'||x.e.st==='approved'){ pend+=a; list.push(x); } });
+  list.sort(function(a,b){ return bySoon(b.sh,a.sh); });
+  return top(t('earnings'))+'<div class="card figs"><div><span class="m">'+t('paidToYou')+'</span><b>'+fmtRs(paid)+'</b></div><div><span class="m">'+t('onItsWay')+'</span><b>'+fmtRs(pend)+'</b></div></div>'+
+    (list.length?list.map(function(x){ return wCard(x.sh,true); }).join(''):empty(t('noEarnings')));
+}
+function profileView(w,own){
+  var h=top(own?t('myProfile'):w.name)+(!own&&blocked(w.id)?'<div class="card banner">'+statusRow('off',t('blockedNote',{n:w.name}))+'</div>':'')+'<div class="hero">'+av(w.name,'xl')+'<b>'+esc(w.name)+'</b><span class="m">'+esc(areaFull(w.area))+'</span>'+
+    (w.verified?'<span class="chipbtn">'+ico('check')+t('verified')+'</span>':!own?'':w.verifyRequested?'<span class="chipbtn">'+ico('clock')+t('verifyAsked')+'</span>':'<button type="button" class="chipbtn" data-act="sheet" data-sheet="verify">'+ico('plus')+t('addVerified')+'</button>')+'</div>';
+  if(w.bio||own) h+='<div class="card"><p'+(w.bio?'':' class="m"')+'>'+esc(w.bio||t('bio'))+'</p></div>';
+  if(own) h+=btn(t('editProfile'),'sheet',{sheet:'edit'},'alt');
+  h+='<div class="headrow"><b>'+t('jobTags')+'</b>'+(own?'<button type="button" class="link" data-act="sheet" data-sheet="tags">'+t('manage')+'</button>':'')+'</div><div class="tags">'+w.roles.map(function(r){ return '<span class="tag">'+esc(roleName(r))+'</span>'; }).join('')+'</div>';
+  h+='<div class="headrow"><b>'+t('stats')+'</b></div><div class="rows">'+
+    '<div class="rowi">'+ico('star')+'<span>'+(w.done>0?(Math.round(w.rating*100)/100).toFixed(2)+' ('+shiftsTxt(w.done)+')':t('newHere'))+'</span></div>'+
+    (S.live?'':'<div class="rowi">'+ico('clock')+'<span>'+t('completion',{n:w.showUp})+'</span></div>')+
+    '<div class="rowi">'+ico('award')+'<span>'+t('endorsements',{n:w.endorse})+'</span></div>'+
+    '<div class="rowi">'+ico('wallet')+'<span>'+t('minPay',{r:fmtRs(w.minRate)})+'</span></div>'+
+    '<div class="rowi">'+ico('globe')+'<span>'+esc(t('speaks',{l:w.langs.join(', ')}))+'</span></div>'+
+    (!own&&alumni(w.id)?'<div class="rowi">'+ico('store')+'<span>'+t('workedHere')+'</span></div>':'')+'</div>';
+  if(!own&&w.id!==S.meWorker) h+=safetyRows({kind:'worker',id:w.id,name:w.name});
+  return h;
+}
+function howView(){
+  return top(t('how'))+'<div class="card"><ol class="steps"><li>'+t('h1')+'</li><li>'+t('h2')+'</li><li>'+t('h3')+'</li><li>'+t('h4')+'</li><li>'+t('h5')+'</li><li>'+t('h6')+'</li></ol></div><p class="para m">'+t(S.live?'howNoteLive':'howNote')+'</p>';
+}
+
+/* ---------- business screens ---------- */
+function bCard(sh,status,dim){
+  var h=hoursOf(sh);
+  return card('shift',sh.id,tile(sh.day),[roleName(sh.role),timeRange(sh),sh.cancelled?t('tCancelled'):t('filledOf',{a:filled(sh),b:sh.slots})],[fmtRs(sh.rate)+t('perH'),hrsTxt(h),t('staffN',{n:sh.slots})],status,dim);
+}
+function bHome(){
+  var needs=vNeeds(), h=brand()+label('needsYou');
+  if(!needs.length) h+='<div class="card banner">'+statusRow('good',t('allClear'))+'</div>';
+  needs.forEach(function(n){
+    var w=n.e?S.workers[n.e.w]:null, txt;
+    if(n.k==='apps') txt=n.n===1?t('b_app1'):t('b_apps',{n:n.n});
+    else if(n.k==='hours') txt=t('b_hours',{h:fmtH(n.e.hours),n:w.name});
+    else if(n.k==='pay') txt=t('b_pay',{n:w.name,r:fmtRs(n.e.hours*n.sh.rate)});
+    else txt=t('b_rate',{n:w.name});
+    h+=bCard(n.sh,statusRow('act',txt),false);
+  });
+  var mine=vShifts(), up=mine.filter(function(s){ return dayDiff(s.day)>=0&&!s.cancelled; }).sort(bySoon), past=mine.filter(function(s){ return dayDiff(s.day)<0||s.cancelled; }).sort(function(a,b){ return bySoon(b,a); });
+  h+=label('yourShifts')+(up.length?up.map(function(s){ return bCard(s,'',false); }).join(''):empty(t('noShiftsB'),t('postFirst'),'tab',{tab:'post'}));
+  if(past.length) h+=label('past')+past.map(function(s){ return bCard(s,'',true); }).join('');
+  return h;
+}
+function personCard(sh,e){
+  var w=S.workers[e.w]; if(!w) return '';
+  if(blocked(w.id)&&['applied','offered','declined','withdrawn'].indexOf(e.st)>=0) return '';
+  var d=km(w.area,meV().area), key=sh.id+'_'+w.id, isMe=w.id===S.meWorker, a='';
+  var sub=(d!=null?t('away',{k:kmTxt(d)}):areaName(w.area))+(alumni(w.id)?', '+t('workedHere').toLowerCase():'');
+  var head='<div class="p-head" role="button" tabindex="0" data-act="open" data-kind="worker" data-id="'+w.id+'">'+av(w.name,'md')+'<span class="grow"><b>'+esc(w.name)+'</b><span class="m">'+wRating(w)+'</span><span class="m">'+esc(sub)+'</span></span>'+ico('right')+'</div>';
+  if(sh.cancelled) return '<div class="card person">'+head+'</div>';
+  if(e.st==='applied') a=(e.note?'<p class="quote">'+esc(e.note)+'</p>':'')+'<div class="two">'+btn(t('offer'),'vOffer',{id:sh.id,w:w.id},'sm',filled(sh)>=sh.slots)+btn(t('pass'),'vPass',{id:sh.id,w:w.id},'sm alt')+'</div>';
+  else if(e.st==='offered') a=statusRow('wait',t('b_offered',{n:w.name.split(' ')[0]}));
+  else if(e.st==='confirmed') a=statusRow('good',t('b_confirmed'))+(isMe?'<p class="hint" style="text-align:left;padding:0">'+t('switchToCheck')+'</p>':S.live?'':btn(t('skip'),'vSim',{id:sh.id,w:w.id},'sm alt'));
+  else if(e.st==='working') a=statusRow('good',t('b_working'))+(isMe?'<p class="hint" style="text-align:left;padding:0">'+t('switchToCheck')+'</p>':'');
+  else if(e.st==='submitted'){
+    var hv=ui.tmp[key]; if(hv==null) hv=ui.tmp[key]=e.hours;
+    a='<div class="rowi" style="border:0;min-height:0;padding:0"><span>'+t('hoursWorked')+'</span>'+stepper('ui.tmp.'+key,fmtH(hv),0.5,0.5,16)+'</div>'+btn(t('approveBtn',{h:fmtH(hv),r:fmtRs(hv*sh.rate)}),'vApprove',{id:sh.id,w:w.id},'sm');
+  }
+  else if(e.st==='approved') a=btn(t('payBtn',{r:fmtRs(e.hours*sh.rate)}),'sheet',{sheet:'pay',id:sh.id,w:w.id},'sm');
+  else if(e.st==='paid') a=statusRow('good',t('b_paid',{r:fmtRs(e.hours*sh.rate),m:payName(e.method)}))+(e.vRate?'':btn(t('rateBtn',{n:w.name.split(' ')[0]}),'sheet',{sheet:'rate',id:sh.id,w:w.id,who:'worker'},'sm alt'));
+  else a=statusRow('off',t('b_passed'));
+  return '<div class="card person">'+head+a+'</div>';
+}
+function bShift(id){
+  var sh=shiftById(id); if(!sh) return top(t('shiftDetails'));
+  var h=hoursOf(sh), wages=h*sh.rate*sh.slots, notes='';
+  if(sh.notes) notes+='<p>'+esc(sh.notes)+'</p>';
+  if(sh.meal) notes+='<p>'+t('meal')+'</p>'; if(sh.drop) notes+='<p>'+t('drop')+'</p>'; if(sh.urgent) notes+='<p>'+t('urgent')+'</p>';
+  var order={submitted:0,approved:1,applied:2,working:3,confirmed:4,offered:5,paid:6,declined:8};
+  var people=sh.eng.filter(function(e){ return e.st!=='withdrawn'; }).sort(function(a,b){ return order[a.st]-order[b.st]; });
+  var out=top(t('shiftDetails'));
+  if(sh.cancelled) out+='<div class="card banner">'+statusRow('off',t('tCancelled'))+'</div>';
+  out+='<div class="card detail">'+
+    '<div class="d-row"><div><b class="h2">'+esc(roleName(sh.role))+'</b><span class="m">'+t('filledOf',{a:filled(sh),b:sh.slots})+'</span></div><div class="end"><b class="total">'+fmtRs(wages)+'</b><span class="m">'+t('wages')+'</span></div></div>'+
+    '<div class="d-row">'+tile(sh.day)+'<div class="end"><b>'+esc(timeRange(sh))+'</b><span class="m">'+esc(hrsTxt(h))+', '+fmtRs(sh.rate)+t('perH')+'</span></div></div>'+
+    (notes?'<div class="d-notes">'+notes+'</div>':'')+
+    '<div class="sum"><div><span>'+t(S.live?'feeLaunch':'fee')+'</span><span>'+fmtRs(wages*fee())+'</span></div><div class="tot"><span>'+t('youPay')+'</span><span>'+fmtRs(wages*(1+fee()))+'</span></div></div></div>';
+  out+=label('applicantsH')+(people.length?people.map(function(e){ return personCard(sh,e); }).join(''):'<ul class="facts"><li>'+ico('users')+'<span>'+t(S.live?'b_noneLive':'b_none')+'</span></li></ul>');
+  var locked=sh.eng.some(function(e){ return ['working','submitted','approved','paid'].indexOf(e.st)>=0; });
+  if(!sh.cancelled&&!locked&&dayDiff(sh.day)>=0) out+='<button type="button" class="link" data-act="sheet" data-sheet="cancel" data-id="'+sh.id+'">'+t('cancelShift')+'</button>';
+  return out;
+}
+function bJob(id){
+  var j=jobById(id); if(!j) return top(t('jobDetails'));
+  var out=top(t('jobDetails'))+jobDetail(j)+label('applicantsH');
+  if(!j.apps.length) return out+'<ul class="facts"><li>'+ico('users')+'<span>'+t('noJobApps')+'</span></li></ul>';
+  return out+j.apps.map(function(a){
+    var w=S.workers[a.w]; if(!w) return '';
+    return '<div class="card person"><div class="p-head" role="button" tabindex="0" data-act="open" data-kind="worker" data-id="'+w.id+'">'+av(w.name,'md')+'<span class="grow"><b>'+esc(w.name)+'</b><span class="m">'+wRating(w)+'</span></span>'+ico('right')+'</div>'+
+      (a.st==='shortlisted'?statusRow('good',t('shortlisted')):btn(t('shortlist'),'vShortlist',{id:j.id,w:w.id},'sm alt'))+'</div>';
+  }).join('');
+}
+function postProblems(){ var f=ui.form, p=[]; if(!(+f.rate>=MIN_RATE)) p.push(t('belowLegal')); if(!f.day||dayDiff(f.day)<0) p.push(t('badDate')); return p; }
+function postTail(){
+  var f=ui.form, h=hoursBetween(f.start||'00:00',f.end||'00:00'), rate=+f.rate||0, wages=h*rate*f.slots, p=postProblems();
+  return '<div class="card sum"><div><span>'+esc(t('wagesLine',{h:fmtH(h),r:fmtRs(rate),n:f.slots}))+'</span><span>'+fmtRs(wages)+'</span></div><div><span>'+t(S.live?'feeLaunch':'fee')+'</span><span>'+fmtRs(wages*fee())+'</span></div><div class="tot"><span>'+t('youPay')+'</span><span>'+fmtRs(wages*(1+fee()))+'</span></div></div>'+
+    p.map(function(x){ return '<p class="err">'+esc(x)+'</p>'; }).join('')+btn(t('postBtn'),'vPost',{},'',p.length>0);
+}
+function jobProblems(){ var f=ui.jform, p=[]; if(f.type==='full'&&!(+f.min>=MIN_MONTHLY)) p.push(t('belowMonthly')); if(!(+f.max>=+f.min)) p.push(t('badRange')); return p; }
+function jobTail(){ var p=jobProblems(); return p.map(function(x){ return '<p class="err">'+esc(x)+'</p>'; }).join('')+btn(t('postJob'),'vPostJob',{},'',p.length>0); }
+function bPost(){
+  var h=brand()+'<div class="seg" role="group"><button type="button" data-act="pick" data-key="seg" data-val="shift" aria-pressed="'+(ui.seg==='shift')+'">'+t('tShift')+'</button><button type="button" data-act="pick" data-key="seg" data-val="job" aria-pressed="'+(ui.seg==='job')+'">'+t('tJob')+'</button></div>';
+  if(ui.seg==='job'){
+    var j=ui.jform;
+    return h+'<div class="rows">'+
+      '<div class="rowi"><label for="jf-role">'+t('role')+'</label><select id="jf-role" data-bind="ui.jform.role">'+selectOpts(ROLES,j.role,roleName)+'</select></div>'+
+      '<div class="rowi"><label for="jf-type">'+t('jobType')+'</label><select id="jf-type" data-bind="ui.jform.type" data-live="job">'+selectOpts({full:1,part:1},j.type,function(k){ return t(k); })+'</select></div>'+
+      '<div class="rowi"><label for="jf-min">'+t('payFrom')+'</label><span class="money"><span class="m">'+(S.lang==='ne'?'रु':'Rs')+'</span><input id="jf-min" type="number" inputmode="numeric" min="0" step="500" value="'+esc(j.min)+'" data-bind="ui.jform.min" data-live="job"></span></div>'+
+      '<div class="rowi"><label for="jf-max">'+t('payTo')+'</label><span class="money"><span class="m">'+(S.lang==='ne'?'रु':'Rs')+'</span><input id="jf-max" type="number" inputmode="numeric" min="0" step="500" value="'+esc(j.max)+'" data-bind="ui.jform.max" data-live="job"></span></div></div>'+
+      '<div class="rows"><div class="rowi"><span id="jl-ssf">'+t('jSsf')+'</span>'+sw('ui.jform.ssf','jl-ssf')+'</div><div class="rowi"><span id="jl-meals">'+t('jMeals')+'</span>'+sw('ui.jform.meals','jl-meals')+'</div><div class="rowi"><span id="jl-bonus">'+t('jBonus')+'</span>'+sw('ui.jform.bonus','jl-bonus')+'</div></div>'+
+      '<div class="card"><textarea id="jf-notes" rows="3" maxlength="300" aria-label="'+esc(t('jobNotesPh'))+'" placeholder="'+esc(t('jobNotesPh'))+'" data-bind="ui.jform.notes">'+esc(j.notes)+'</textarea></div>'+
+      '<div class="tail" id="jobTail">'+jobTail()+'</div>';
+  }
+  var f=ui.form;
+  return h+'<div class="rows">'+
+    '<div class="rowi"><label for="pf-role">'+t('role')+'</label><select id="pf-role" data-bind="ui.form.role" data-rerender>'+selectOpts(ROLES,f.role,roleName)+'</select></div>'+
+    '<div class="rowi"><label for="pf-day">'+t('date')+'</label><input id="pf-day" type="date" min="'+isoDay(0)+'" value="'+esc(f.day)+'" data-bind="ui.form.day" data-live="post"></div>'+
+    '<div class="rowi"><label for="pf-start">'+t('start')+'</label><input id="pf-start" type="time" value="'+esc(f.start)+'" data-bind="ui.form.start" data-live="post"></div>'+
+    '<div class="rowi"><label for="pf-end">'+t('end')+'</label><input id="pf-end" type="time" value="'+esc(f.end)+'" data-bind="ui.form.end" data-live="post"></div>'+
+    '<div class="rowi"><label for="pf-rate">'+t('payHr')+'</label><span class="money"><span class="m">'+(S.lang==='ne'?'रु':'Rs')+'</span><input id="pf-rate" type="number" inputmode="numeric" min="'+MIN_RATE+'" step="5" value="'+esc(f.rate)+'" data-bind="ui.form.rate" data-live="post"></span></div>'+
+    '<div class="rowi"><span>'+t('staffNeeded')+'</span>'+stepper('ui.form.slots',f.slots,1,1,30)+'</div></div>'+
+    '<div class="rows"><div class="rowi"><span id="pl-meal">'+t('pMeal')+'</span>'+sw('ui.form.meal','pl-meal')+'</div><div class="rowi"><span id="pl-drop">'+t('pDrop')+'</span>'+sw('ui.form.drop','pl-drop')+'</div><div class="rowi"><span id="pl-urgent">'+t('pUrgent')+'</span>'+sw('ui.form.urgent','pl-urgent')+'</div></div>'+
+    '<div class="card"><textarea id="pf-notes" rows="3" maxlength="300" aria-label="'+esc(t('notesPh'))+'" placeholder="'+esc(t('notesPh'))+'" data-bind="ui.form.notes">'+esc(f.notes)+'</textarea></div>'+
+    '<div class="tail" id="postTail">'+postTail()+'</div>';
+}
+function blocksView(){
+  var list=ui.blockList||[];
+  if(!list.length) return top(t('blockedH'))+empty(t('noBlocked'));
+  return top(t('blockedH'))+'<p class="para m">'+t('blockedSub')+'</p><div class="rows">'+list.map(function(b){
+    return '<div class="rowi">'+av(b.name||'?','sm')+'<span class="grow">'+esc(b.name||'')+'</span><button type="button" class="pill" data-act="unblock"'+attrs(b.kind==='venue'?{v:b.id,n:b.name}:{u:b.id,n:b.name})+'>'+t('unblockBtn')+'</button></div>';
+  }).join('')+'</div>';
+}
+function staffCard(id){
+  var w=S.workers[id], d=km(w.area,meV().area);
+  return '<div class="card person"><div class="p-head" role="button" tabindex="0" data-act="open" data-kind="worker" data-id="'+id+'">'+av(w.name,'md')+'<span class="grow"><b>'+esc(w.name)+'</b><span class="m">'+wRating(w)+'</span><span class="m">'+esc(w.roles.map(roleName).join(', '))+(d!=null?', '+t('away',{k:kmTxt(d)}):'')+'</span></span>'+ico('right')+'</div></div>';
+}
+function bStaff(){
+  var ids=Object.keys(S.workers).filter(function(id){ return (!S.live||id!==S.meWorker)&&!blocked(id); }), v=meV(), reg=ids.filter(alumni), near=ids.filter(function(id){ return !alumni(id)&&AREAS[S.workers[id].area].c===AREAS[v.area].c; });
+  if(!reg.length&&!near.length) return brand()+empty(t('noStaffYet'));
+  return brand()+(reg.length?label('workedHere')+reg.map(staffCard).join(''):'')+(near.length?label('nearby')+near.map(staffCard).join(''):'');
+}
+function bMore(){
+  var v=meV(), due=0, me=meW();
+  vShifts().forEach(function(sh){ sh.eng.forEach(function(e){ if(e.st==='approved') due++; }); });
+  return brand()+
+    '<div class="card who" style="cursor:default">'+mono(v.name)+'<div><b>'+esc(v.name)+'</b><span class="m">'+vRating(v)+'</span></div></div>'+
+    label('paymentsH')+'<div class="rows">'+row('wallet',t('paymentsDue'),'open',{kind:'due',id:'x'},due?String(due):'',due>0)+row('chart',t('payHistory'),'open',{kind:'hist',id:'x'})+'</div>'+
+    label('hiring')+'<div class="rows">'+row('brief',t('jobAds'),'open',{kind:'jobs',id:'x'})+'</div>'+
+    label('workerH')+'<div class="rows">'+row('user',me.name,'mode',{mode:'worker'},'',wNeeds().length>0,t('switchWorker'))+'</div>'+appRows();
+}
+function bDue(){
+  var list=[];
+  vShifts().forEach(function(sh){ sh.eng.forEach(function(e){ if(e.st==='approved') list.push({sh:sh,e:e}); }); });
+  return top(t('paymentsDue'))+(list.length?list.map(function(x){ return personCard(x.sh,x.e); }).join(''):empty(t('nothingDue')));
+}
+function bHist(){
+  var list=[], paid=0;
+  vShifts().forEach(function(sh){ sh.eng.forEach(function(e){ if(e.st==='paid'){ list.push({sh:sh,e:e}); paid+=e.hours*sh.rate; } }); });
+  list.sort(function(a,b){ return bySoon(b.sh,a.sh); });
+  if(!list.length) return top(t('payHistory'))+empty(t('noHistory'));
+  return top(t('payHistory'))+'<div class="card sum"><div><span>'+t('wagesPaid')+'</span><span>'+fmtRs(paid)+'</span></div><div><span>'+t(S.live?'feeLaunch':'fee')+'</span><span>'+fmtRs(paid*fee())+'</span></div><div class="tot"><span>'+t('total')+'</span><span>'+fmtRs(paid*(1+fee()))+'</span></div></div>'+
+    list.map(function(x){ var w=S.workers[x.e.w]||{name:''}; return card('shift',x.sh.id,tile(x.sh.day),[w.name,roleName(x.sh.role),payName(x.e.method)],[fmtRs(x.e.hours*x.sh.rate),hrsTxt(x.e.hours),fmtRs(x.sh.rate)+t('perH')],'',false); }).join('');
+}
+function bJobs(){ var list=S.jobs.filter(function(j){ return j.venueId===S.meVenue; }); return top(t('jobAds'))+(list.length?list.map(jobCard).join(''):empty(t('noJobs'))); }
+
+/* ---------- sheets ---------- */
+function sheetView(){
+  var s=ui.sheet, me=meW()||{roles:[],area:'kupondole'}, sh=s.id?shiftById(s.id):null, w=s.w?S.workers[s.w]:null, body='', title='';
+  var curArea=ui.gate==='onboard'?ui.tmp.area:me.area;
+  switch(s.kind){
+    case 'apply':
+      title=t('finalise');
+      body='<div class="card detail">'+shiftSummary(sh,true)+'</div>'+label('noteLabel')+
+        '<div class="card"><textarea id="ap-note" rows="3" maxlength="200" aria-label="'+esc(t('noteLabel'))+'" placeholder="'+esc(t('notePh'))+'" data-bind="ui.tmp.note">'+esc(ui.tmp.note||'')+'</textarea></div>'+label('terms')+
+        '<div class="card"><button type="button" class="check" role="checkbox" aria-checked="'+(ui.tmp.agree?'true':'false')+'" data-act="agree"><span>'+esc(t('termsText',{r:fmtRs(sh.rate)}))+'</span><span class="box">'+ico('check')+'</span></button></div>'+
+        btn(t('submit'),'wSubmit',{id:sh.id},'',!ui.tmp.agree);
+      break;
+    case 'hours':
+      title=t('confirmHours');
+      body='<div class="rows"><div class="rowi"><span>'+t('hoursWorked')+'</span>'+stepper('ui.tmp.hours',fmtH(ui.tmp.hours),0.5,0.5,16)+'</div></div>'+btn(t('sendHours',{h:fmtH(ui.tmp.hours),r:fmtRs(ui.tmp.hours*sh.rate)}),'wSendHours',{id:sh.id});
+      break;
+    case 'rate':
+      var name=s.who==='venue'?S.venues[sh.venueId].name:w.name, stars='';
+      for(var n=1;n<=5;n++) stars+='<button type="button" data-act="star" data-n="'+n+'" aria-pressed="'+(ui.tmp.stars>=n?'true':'false')+'" aria-label="'+n+' / 5">'+ico('star')+'</button>';
+      title=t('rateTitle',{n:name});
+      body='<p class="m" style="text-align:center">'+t('rateSub')+'</p><div class="stars">'+stars+'</div>'+btn(t('sendRating'),'sendRating',{id:sh.id,w:s.w,who:s.who},'',!ui.tmp.stars);
+      break;
+    case 'area':
+      title=t('yourArea');
+      body='<div class="rows" role="radiogroup">'+Object.keys(AREAS).map(function(a){ return opt(areaFull(a),curArea===a,'pick',{key:'area',val:a,close:1}); }).join('')+'</div>';
+      break;
+    case 'radius':
+      title=t('distance');
+      body='<div class="rows" role="radiogroup">'+[2,5,10,0].map(function(r){ return opt(r?t('within',{n:r}):t('anyDist'),ui.radius===r,'pick',{key:'radius',val:r,close:1}); }).join('')+'</div>';
+      break;
+    case 'role':
+      title=t('roleFilter');
+      body='<div class="rows" role="radiogroup">'+opt(t('allRoles'),ui.fRole==='all','pick',{key:'frole',val:'all',close:1})+opt(t('myTags'),ui.fRole==='mine','pick',{key:'frole',val:'mine',close:1})+
+        Object.keys(ROLES).map(function(r){ return opt(roleName(r),ui.fRole===r,'pick',{key:'frole',val:r,close:1}); }).join('')+'</div>';
+      break;
+    case 'lang':
+      title=t('language');
+      body='<div class="rows" role="radiogroup">'+opt('English',S.lang==='en','pick',{key:'lang',val:'en',close:1})+opt('नेपाली',S.lang==='ne','pick',{key:'lang',val:'ne',close:1})+'</div>';
+      break;
+    case 'tags':
+      title=t('jobTags');
+      body='<div class="rows">'+Object.keys(ROLES).map(function(r){ var on=me.roles.indexOf(r)>=0; return '<button type="button" class="rowi check" role="checkbox" aria-checked="'+(on?'true':'false')+'" data-act="wTag" data-r="'+r+'"><span>'+esc(roleName(r))+'</span><span class="box">'+ico('check')+'</span></button>'; }).join('')+'</div>'+btn(t('done'),'close');
+      break;
+    case 'edit':
+      title=t('editProfile');
+      body=label('bio')+'<div class="card"><textarea id="ed-bio" rows="4" maxlength="240" aria-label="'+esc(t('bio'))+'" data-bind="ui.tmp.bio">'+esc(ui.tmp.bio)+'</textarea></div>'+
+        '<div class="rows"><div class="rowi"><span>'+t('minPayLabel')+'</span>'+stepper('ui.tmp.minRate',fmtRs(ui.tmp.minRate),5,MIN_RATE,600)+'</div></div>'+btn(t('save'),'saveProfile');
+      break;
+    case 'verify':
+      title=t('verifyTitle');
+      body='<p class="para">'+t(S.live?'verifyTextLive':'verifyText')+'</p>'+btn(t(S.live?'verifyBtnLive':'verifyBtn'),'verify');
+      break;
+    case 'venue':
+      title=t('addBusiness');
+      body='<div class="rows"><div class="rowi"><input class="txt" id="bf-name" type="text" enterkeyhint="done" maxlength="60" autocapitalize="words" placeholder="'+esc(t('bizName'))+'" aria-label="'+esc(t('bizName'))+'" value="'+esc(ui.vform.name)+'" data-bind="ui.vform.name"></div>'+
+        '<div class="rowi"><label for="bf-kind">'+t('bizKind')+'</label><select id="bf-kind" data-bind="ui.vform.kind">'+KINDS.map(function(k){ return '<option value="'+k[0]+'"'+(ui.vform.kind===k[0]?' selected':'')+'>'+esc(t(k[1]))+'</option>'; }).join('')+'</select></div>'+
+        '<div class="rowi"><label for="bf-area">'+t('bizArea')+'</label><select id="bf-area" data-bind="ui.vform.area">'+selectOpts(AREAS,ui.vform.area,areaFull)+'</select></div></div>'+btn(t('addBizBtn'),'createVenue');
+      break;
+    case 'report':
+      title=t('reportTitle');
+      body='<div class="rows" role="radiogroup">'+['spam','offensive','unsafe','no_show','not_paid','fake','other'].map(function(r){ return opt(t('r_'+r),ui.tmp.reason===r,'pickReason',{val:r}); }).join('')+'</div>'+
+        label('reportDetails')+'<div class="card"><textarea id="rp-details" rows="3" maxlength="500" aria-label="'+esc(t('reportDetails'))+'" data-bind="ui.tmp.rdetails">'+esc(ui.tmp.rdetails||'')+'</textarea></div>'+
+        btn(t('sendReport'),'sendReport',{u:s.u,v:s.v,id:s.id},'',!ui.tmp.reason);
+      break;
+    case 'block':
+      title=t('blockTitle',{n:s.n});
+      body='<p class="para">'+esc(t('blockText'))+'</p>'+btn(t('blockBtn'),'doBlock',{u:s.u,v:s.v,n:s.n})+btn(t('cancel'),'close',{},'alt');
+      break;
+    case 'delete':
+      title=t('deleteTitle');
+      body='<p class="para">'+t('deleteText')+'</p>'+btn(t('deleteAccount'),'deleteAccount')+btn(t('cancel'),'close',{},'alt');
+      break;
+    case 'pay':
+      var e=engOf(sh,w.id), amt=e.hours*sh.rate;
+      title=t('payTitle',{n:w.name});
+      body='<div class="card sum"><div><span>'+esc(hrsTxt(e.hours))+', '+fmtRs(sh.rate)+t('perH')+'</span><span>'+fmtRs(amt)+'</span></div><div><span>'+t(S.live?'feeLaunch':'fee')+'</span><span>'+fmtRs(amt*fee())+'</span></div><div class="tot"><span>'+t('youPay')+'</span><span>'+fmtRs(amt*(1+fee()))+'</span></div></div>'+label('payWith')+
+        '<div class="rows" role="radiogroup">'+['esewa','khalti','fonepay','bank','cash'].map(function(m){ return opt(payName(m),ui.tmp.method===m,'pick',{key:'method',val:m},m===w.payout?w.name.split(' ')[0]+': '+t('preferred'):''); }).join('')+'</div>'+
+        btn(t('markPaid',{r:fmtRs(amt)}),'vPay',{id:sh.id,w:w.id})+'<p class="hint">'+t(S.live?'payNoteLive':'demoMoney')+'</p>';
+      break;
+    case 'cancel':
+      title=t('cancelTitle');
+      body='<p class="para">'+t('cancelText')+'</p>'+btn(t('cancelShift'),'vCancel',{id:sh.id})+btn(t('keep'),'close',{},'alt');
+      break;
+    case 'offer':
+      var open=vShifts().filter(function(x){ var en=engOf(x,w.id); return isOpen(x)&&(!en||en.st==='withdrawn'||en.st==='applied'); }).sort(bySoon);
+      title=t('chooseShift');
+      body=open.length?open.map(function(x){ return '<div class="card item" role="button" tabindex="0" data-act="vInviteTo" data-id="'+x.id+'" data-w="'+w.id+'"><div class="item-main">'+tile(x.day)+'<div class="item-mid"><b>'+esc(roleName(x.role))+'</b><span>'+esc(timeRange(x))+'</span><span class="m">'+t('filledOf',{a:filled(x),b:x.slots})+'</span></div><div class="item-end"><b>'+fmtRs(x.rate)+t('perH')+'</b><span>'+esc(hrsTxt(hoursOf(x)))+'</span><span class="m">'+t('staffN',{n:x.slots})+'</span></div></div></div>'; }).join(''):'<p class="m">'+t('noOpen')+'</p>';
+      break;
+  }
+  return {title:title,body:body};
+}
+
+/* ---------- shell ---------- */
+function gateView(){
+  var a=ui.auth, g=ui.gate;
+  if(g==='loading') return '<div class="gate" style="align-items:center">'+wordmark()+'<p>'+t('loading')+'</p></div>';
+  if(g==='offline') return '<div class="gate">'+wordmark()+'<h2>'+t('offlineTitle')+'</h2><p>'+t('offlineText')+'</p></div>';
+  if(g==='welcome') return '<div class="gate">'+wordmark()+'<h2>'+t('welcomeLine')+'</h2>'+(a.err?'<p class="err" style="padding:0">'+esc(a.err)+'</p>':'')+'</div>';
+  if(g==='confirm') return top(t('checkEmail'))+'<p class="para">'+esc(t('checkEmailText',{e:a.email}))+'</p>';
+  if(g==='onboard'){
+    return '<div class="top"><span></span><h1>'+t('setupTitle')+'</h1><span></span></div>'+label('setupArea')+
+      '<button type="button" class="field" data-act="sheet" data-sheet="area">'+ico('pin')+'<span>'+esc(areaFull(ui.tmp.area))+'</span></button>'+label('setupRoles')+
+      '<div class="rows">'+Object.keys(ROLES).map(function(r){ var on=ui.tmp.roles.indexOf(r)>=0; return '<button type="button" class="rowi check" role="checkbox" aria-checked="'+(on?'true':'false')+'" data-act="onbRole" data-r="'+r+'"><span>'+esc(roleName(r))+'</span><span class="box">'+ico('check')+'</span></button>'; }).join('')+'</div>'+(a.err?'<p class="err">'+esc(a.err)+'</p>':'');
+  }
+  var up=g==='signup';
+  return top(t(up?'createAccount':'signIn'))+'<div class="rows">'+
+    (up?'<div class="rowi"><input class="txt" id="au-name" type="text" enterkeyhint="next" autocomplete="name" autocapitalize="words" placeholder="'+esc(t('fullName'))+'" aria-label="'+esc(t('fullName'))+'" value="'+esc(a.name)+'" data-bind="ui.auth.name"></div>':'')+
+    '<div class="rowi"><input class="txt" id="au-email" type="email" enterkeyhint="next" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="'+esc(t('email'))+'" aria-label="'+esc(t('email'))+'" value="'+esc(a.email)+'" data-bind="ui.auth.email"></div>'+
+    '<div class="rowi"><input class="txt" id="au-pass" type="password" enterkeyhint="go" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+esc(t('password'))+'" aria-label="'+esc(t('password'))+'" value="'+esc(a.password)+'" data-bind="ui.auth.password"></div></div>'+
+    (up?'<p class="hint" style="text-align:left;padding:0 4px">'+t('passwordHint')+'</p><p class="hint" style="text-align:left;padding:0 4px">'+legalLine()+'</p>':'')+
+    (a.err?'<p class="err">'+esc(a.err)+'</p>':'')+
+    '<button type="button" class="link" data-act="gate" data-to="'+(up?'signin':'signup')+'">'+t(up?'haveAccount':'needAccount')+'</button>';
+}
+function gateCta(){
+  var g=ui.gate;
+  if(g==='welcome') return btn(t('createAccount'),'gate',{to:'signup'})+btn(t('signIn'),'gate',{to:'signin'},'alt')+'<button type="button" class="link" data-act="enterDemo">'+t('tryDemo')+'</button><p class="hint">'+legalLine()+'</p>';
+  if(g==='signup') return btn(t('createAccount'),'authSignUp');
+  if(g==='signin') return btn(t('signIn'),'authSignIn');
+  if(g==='confirm') return btn(t('signIn'),'gate',{to:'signin'});
+  if(g==='onboard') return btn(t('continueBtn'),'onbSave',{},'',!ui.tmp.roles.length);
+  if(g==='offline') return btn(t('retry'),'retryBoot');
+  return '';
+}
+function view(){
+  if(ui.gate) return {body:gateView(),cta:gateCta(),nav:false};
+  var s=ui.stack[ui.stack.length-1], W=ui.mode==='worker';
+  if(!s){
+    var tab=ui.tab[ui.mode];
+    return {body:(W?{home:wHome,shifts:wFeed,jobs:wJobs,more:wMore}:{home:bHome,post:bPost,staff:bStaff,more:bMore})[tab](),cta:'',nav:true};
+  }
+  switch(s.kind){
+    case 'shift': return W?{body:wShift(s.id),cta:wShiftCta(s.id)}:{body:bShift(s.id),cta:''};
+    case 'job': return W?{body:wJob(s.id),cta:wJobCta(s.id)}:{body:bJob(s.id),cta:''};
+    case 'venue': return {body:S.venues[s.id]?venueView(s.id):top(''),cta:''};
+    case 'profile': return {body:profileView(meW(),true),cta:''};
+    case 'worker': if(!S.workers[s.id]) return {body:top(''),cta:''}; return {body:profileView(S.workers[s.id],false),cta:blocked(s.id)||s.id===S.meWorker?'':btn(t('offerAShift'),'sheet',{sheet:'offer',w:s.id})};
+    case 'apps': return {body:wApps(),cta:''};
+    case 'japps': return {body:wJobApps(),cta:''};
+    case 'payout': return {body:wPayout(),cta:''};
+    case 'earn': return {body:wEarn(),cta:''};
+    case 'due': return {body:bDue(),cta:''};
+    case 'hist': return {body:bHist(),cta:''};
+    case 'jobs': return {body:bJobs(),cta:''};
+    case 'blocks': return {body:blocksView(),cta:''};
+    default: return {body:howView(),cta:''};
+  }
+}
+function navHtml(){
+  var W=ui.mode==='worker', tab=ui.tab[ui.mode];
+  var defs=W?[['home','home',t('home'),wNeeds().length],['shifts','clock',t('shifts'),0],['jobs','brief',t('jobs'),0],['more','dots',t('more'),vNeeds().length]]
+            :[['home','home',t('home'),vNeeds().length],['post','plus',t('post'),0],['staff','users',t('staff'),0],['more','dots',t('more'),wNeeds().length]];
+  return defs.map(function(d){ return '<button type="button" data-act="tab" data-tab="'+d[0]+'" aria-current="'+(tab===d[0]?'page':'false')+'">'+ico(d[1])+'<span>'+esc(d[2])+'</span>'+(d[3]?'<i class="ndot"></i>':'')+'</button>'; }).join('');
+}
+function keyNow(){ if(ui.gate) return 'gate|'+ui.gate; var s=ui.stack[ui.stack.length-1]; return ui.mode+'|'+(s?ui.stack.length+s.kind+s.id:ui.tab[ui.mode]); }
+function render(){
+  save();
+  document.documentElement.lang=S.lang;
+  var act=document.activeElement, aid=act&&act.id, apos=null;
+  try{ if(act&&typeof act.selectionStart==='number') apos=act.selectionStart; }catch(e){}
+  var scr=$('#screen'), key=keyNow(), v=view();
+  if(ui._key&&ui._key!==key) scrollMemo[ui._key]=scr.scrollTop;
+  scr.innerHTML=v.body;
+  if(ui._key!==key){ scr.scrollTop=(ui._back||!ui.stack.length)?(scrollMemo[key]||0):0; ui._key=key; }
+  ui._back=false;
+  $('#cta').innerHTML=v.cta||'';
+  $('#busybar').hidden=!busy;
+  var nav=$('#nav'); nav.hidden=!v.nav; nav.innerHTML=v.nav?navHtml():'';
+  var veil=$('#veil');
+  if(ui.sheet){ var sv=sheetView(); $('#sheetTop').innerHTML=top(sv.title,true); $('#sheetBody').innerHTML=sv.body; if(veil.hidden){ veil.hidden=false; $('#sheetBody').scrollTop=0; } }
+  else if(!veil.hidden){ veil.hidden=true; $('#sheetBody').innerHTML=''; }
+  if(aid){ var el=document.getElementById(aid); if(el&&el!==document.activeElement){ try{ el.focus({preventScroll:true}); if(apos!=null) el.setSelectionRange(apos,apos); }catch(e){} } }
+}
+var toastTimer;
+function toast(msg){ var el=$('#toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); },3600); }
+
+/* ---------- actions ---------- */
+function bump(obj,countKey,stars){ var n=Math.max(1,obj[countKey]||1); obj.rating=(obj.rating*n+stars)/(n+1); }
+function soon(){ return Date.now()+2600; }
+var actions={
+  tab:function(d){ ui.tab[ui.mode]=d.tab; ui.stack=[]; },
+  open:function(d){ ui.stack.push({kind:d.kind,id:d.id}); },
+  back:function(){ if(ui.gate){ ui.gate='welcome'; ui.auth.err=''; ui.auth.password=''; return; } ui.stack.pop(); ui._back=true; },
+  mode:function(d){ ui.mode=d.mode; ui.stack=[]; ui.sheet=null; ui.tab[d.mode]='home'; toast(d.mode==='biz'?t('tModeBiz',{v:meV().name}):t('tModeWorker',{n:meW().name})); },
+  close:function(){ ui.sheet=null; },
+  sheet:function(d){
+    var sh=d.id?shiftById(d.id):null, me=meW();
+    ui.sheet={kind:d.sheet,id:d.id||null,w:d.w||null,who:d.who||null,u:d.u||null,v:d.v||null,n:d.n||null};
+    if(d.sheet==='report'){ ui.tmp.reason=null; ui.tmp.rdetails=''; }
+    if(d.sheet==='apply'){ ui.tmp.note=''; ui.tmp.agree=false; }
+    else if(d.sheet==='hours') ui.tmp.hours=hoursOf(sh);
+    else if(d.sheet==='rate') ui.tmp.stars=0;
+    else if(d.sheet==='edit'){ ui.tmp.bio=me.bio; ui.tmp.minRate=me.minRate; }
+    else if(d.sheet==='pay') ui.tmp.method=S.workers[d.w].payout;
+  },
+  pick:function(d){
+    var k=d.key, v=d.val;
+    if(k==='radius') ui.radius=+v; else if(k==='frole') ui.fRole=v; else if(k==='area'){ if(ui.gate==='onboard') ui.tmp.area=v; else meW().area=v; } else if(k==='lang'){ S.lang=v; try{ localStorage.setItem(LANG_KEY,v); }catch(e){} }
+    else if(k==='payout') meW().payout=v; else if(k==='method') ui.tmp.method=v; else if(k==='seg') ui.seg=v;
+    if(d.close) ui.sheet=null;
+  },
+  toggle:function(d){ setPath(d.path,!getPath(d.path)); },
+  step:function(d){ setPath(d.path,clamp(Math.round((+getPath(d.path)+ +d.d)*100)/100,+d.min,+d.max)); },
+  agree:function(){ ui.tmp.agree=!ui.tmp.agree; },
+  star:function(d){ ui.tmp.stars=+d.n; },
+  pickReason:function(d){ ui.tmp.reason=d.val; },
+  sendReport:function(){ if(!ui.tmp.reason) return; ui.sheet=null; toast(t('tReported')); },
+  doBlock:function(d){ var id=d.u||d.v; if(!S.blocked) S.blocked=[]; if(S.blocked.indexOf(id)<0) S.blocked.push(id); ui.sheet=null; toast(t('tBlocked',{n:d.n})); },
+  unblock:function(d){ var id=d.u||d.v; S.blocked=(S.blocked||[]).filter(function(x){ return x!==id; }); ui.blockList=(ui.blockList||[]).filter(function(x){ return x.id!==id; }); toast(t('tUnblocked',{n:d.n})); },
+  openBlocks:function(){
+    ui.blockList=(S.blocked||[]).map(function(id){ var w=S.workers[id], v=S.venues[id]; return {id:id,kind:v?'venue':'user',name:v?v.name:(w?w.name:'')}; });
+    ui.stack.push({kind:'blocks',id:'x'});
+  },
+  reset:function(){ var l=S.lang; S=seed(); S.lang=l; resetUi(); toast(t('tReset')); },
+  gate:function(d){ ui.gate=d.to; ui.auth.err=''; ui.auth.password=''; },
+  enterDemo:function(){ S=seed(); S.lang=curLang(); resetUi(); },
+  exitDemo:function(){ S=blank(); resetUi(); ui.gate='welcome'; },
+  onbRole:function(d){ var r=ui.tmp.roles, i=r.indexOf(d.r); if(i>=0) r.splice(i,1); else r.push(d.r); },
+  createVenue:function(){},
+  authSignUp:async function(){
+    var a=ui.auth, name=a.name.trim(), email=a.email.trim();
+    if(name.length<2) throw new Error(t('errName'));
+    if(!/^\S+@\S+\.\S+$/.test(email)) throw new Error(t('errEmail'));
+    if(a.password.length<8) throw new Error(t('errPassword'));
+    var ok=await signUp(name,email,a.password); a.password=''; a.err='';
+    if(!ok){ ui.gate='confirm'; return; }
+    await enter();
+  },
+  authSignIn:async function(){
+    var a=ui.auth, email=a.email.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)) throw new Error(t('errEmail'));
+    if(!a.password) throw new Error(t('errPassword'));
+    await signIn(email,a.password); a.password=''; a.err='';
+    await enter();
+  },
+  onbSave:async function(){
+    if(!ui.tmp.roles.length) return;
+    await rpc('save_profile',{p_patch:{area:ui.tmp.area,roles:ui.tmp.roles,onboarded:true}});
+    await sync(); ui.gate=null; toast(t('tWelcome',{n:(meW().name||'').split(' ')[0]}));
+  },
+  signOut:async function(){
+    try{ if(session){ var h=apiHeaders(); h.Authorization='Bearer '+session.access_token; await http('/auth/v1/logout',{method:'POST',headers:h}); } }catch(e){}
+    leave(); toast(t('tSignedOut'));
+  },
+  retryBoot:function(){ return boot(); },
+
+  wSubmit:function(d){
+    var sh=shiftById(d.id); if(!sh||!isOpen(sh)||!ui.tmp.agree) return;
+    var me=meW(), e=engOf(sh,me.id); if(e&&e.st!=='withdrawn') return;
+    if(!e){ e={w:me.id}; sh.eng.push(e); }
+    e.st='applied'; e.note=(ui.tmp.note||'').trim();
+    if(sh.venueId!==S.meVenue){ e.auto='offer'; e.autoAt=soon(); }
+    ui.sheet=null; toast(t('tApplied',{v:S.venues[sh.venueId].name}));
+  },
+  wWithdraw:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,S.meWorker); if(e&&e.st==='applied'){ e.st='withdrawn'; delete e.auto; delete e.autoAt; } },
+  wAccept:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,S.meWorker); if(e&&e.st==='offered'){ e.st='confirmed'; toast(t('tAllSet',{v:S.venues[sh.venueId].name})); } },
+  wDecline:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,S.meWorker); if(e&&e.st==='offered') e.st='declined'; },
+  wCheckin:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,S.meWorker); if(e&&e.st==='confirmed'){ e.st='working'; toast(t('tCheckin',{v:S.venues[sh.venueId].name})); } },
+  wSendHours:function(d){
+    var sh=shiftById(d.id), e=sh&&engOf(sh,S.meWorker); if(!e||e.st!=='working') return;
+    e.hours=ui.tmp.hours; e.st='submitted'; ui.sheet=null;
+    if(sh.venueId!==S.meVenue){ e.auto='approve'; e.autoAt=soon(); }
+    toast(t('tHours',{v:S.venues[sh.venueId].name}));
+  },
+  sendRating:function(d){
+    var sh=shiftById(d.id); if(!sh||!ui.tmp.stars) return;
+    if(d.who==='venue'){ var e=engOf(sh,S.meWorker); if(!e||e.st!=='paid'||e.wRate) return; e.wRate=ui.tmp.stars; var v=S.venues[sh.venueId]; bump(v,'reviews',e.wRate); v.reviews++; }
+    else { var e2=engOf(sh,d.w); if(!e2||e2.st!=='paid'||e2.vRate) return; e2.vRate=ui.tmp.stars; bump(S.workers[d.w],'done',e2.vRate); }
+    ui.sheet=null; toast(t('tThanks'));
+  },
+  wApplyJob:function(d){ var j=jobById(d.id); if(!j||j.apps.some(function(a){ return a.w===S.meWorker; })) return; j.apps.push({w:S.meWorker,st:'applied'}); toast(t('tJobApplied',{v:S.venues[j.venueId].name})); },
+  wTag:function(d){ var r=meW().roles, i=r.indexOf(d.r); if(i>=0){ if(r.length>1) r.splice(i,1); } else r.push(d.r); },
+  saveProfile:function(){ var me=meW(); me.bio=(ui.tmp.bio||'').trim()||me.bio; me.minRate=ui.tmp.minRate; ui.sheet=null; toast(t('tSaved')); },
+  verify:function(){ meW().verified=true; ui.sheet=null; toast(t('tVerified')); },
+
+  vOffer:function(d){
+    var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); if(!e||e.st!=='applied'||filled(sh)>=sh.slots) return;
+    e.st='offered'; if(d.w!==S.meWorker){ e.auto='accept'; e.autoAt=soon(); }
+    toast(t('tOfferSent',{n:S.workers[d.w].name}));
+  },
+  vPass:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); if(e&&e.st==='applied') e.st='declined'; },
+  vSim:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); if(e&&e.st==='confirmed'){ e.st='submitted'; e.hours=hoursOf(sh); toast(t('tHoursIn',{n:S.workers[d.w].name,h:fmtH(e.hours)})); } },
+  vApprove:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); if(!e||e.st!=='submitted') return; var h=ui.tmp[sh.id+'_'+d.w]; if(h!=null) e.hours=h; e.st='approved'; },
+  vPay:function(d){
+    var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); if(!e||e.st!=='approved') return;
+    var w=S.workers[d.w]; e.method=ui.tmp.method||w.payout; e.st='paid'; w.done++; ui.sheet=null;
+    toast(t('tPaidV',{r:fmtRs(e.hours*sh.rate),n:w.name}));
+  },
+  vPost:function(){
+    if(postProblems().length) return;
+    var f=ui.form;
+    S.shifts.push({id:'s'+(++S.seq),venueId:S.meVenue,role:f.role,day:f.day,start:f.start,end:f.end,rate:+f.rate,slots:f.slots,meal:!!f.meal,drop:!!f.drop,urgent:!!f.urgent,others:0,notes:(f.notes||'').trim(),eng:[],cancelled:false});
+    var n=Object.keys(S.workers).filter(function(k){ return S.workers[k].roles.indexOf(f.role)>=0; }).length;
+    ui.form=defForm(); ui.tab.biz='home'; scrollMemo['biz|home']=0; toast(t('tPosted',{n:n}));
+  },
+  vPostJob:function(){
+    if(jobProblems().length) return;
+    var f=ui.jform;
+    S.jobs.unshift({id:'j'+(++S.seq),venueId:S.meVenue,role:f.role,type:f.type,min:+f.min,max:+f.max,ssf:!!f.ssf,meals:!!f.meals,bonus:!!f.bonus,notes:(f.notes||'').trim(),apps:[]});
+    ui.jform=defJob(); ui.stack=[{kind:'jobs',id:'x'}]; ui.tab.biz='more'; toast(t('tJobPosted'));
+  },
+  vCancel:function(d){ var sh=shiftById(d.id); if(sh){ sh.cancelled=true; sh.eng.forEach(function(e){ delete e.auto; delete e.autoAt; }); } ui.sheet=null; ui.stack.pop(); ui._back=true; toast(t('tCancelled')); },
+  vInviteTo:function(d){
+    var sh=shiftById(d.id); if(!sh||!isOpen(sh)) return;
+    var w=S.workers[d.w], e=engOf(sh,w.id);
+    if(!e){ e={w:w.id}; sh.eng.push(e); } else if(e.st!=='withdrawn'&&e.st!=='applied') return;
+    e.st='offered'; ui.sheet=null; if(w.id!==S.meWorker){ e.auto='accept'; e.autoAt=soon(); }
+    toast(t('tOfferSent',{n:w.name}));
+  },
+  vShortlist:function(d){ var j=jobById(d.id); if(j) j.apps.forEach(function(a){ if(a.w===d.w) a.st='shortlisted'; }); }
+};
+
+/* ---------------------------------------------------------------- live mode: Supabase */
+function apiHeaders(){ return {apikey:CFG.key,'Content-Type':'application/json'}; }
+async function http(path,opts){
+  var res;
+  try{ res=await fetch(CFG.url+path,opts); }catch(err){ var off=new Error(t('errOffline')); off.offline=true; throw off; }
+  var text=await res.text(), body=null;
+  try{ body=text?JSON.parse(text):null; }catch(e){}
+  if(!res.ok){
+    var msg=body&&(body.msg||body.message||body.error_description||body.error);
+    var er=new Error(typeof msg==='string'&&msg?msg:t('errGeneric')); er.status=res.status; throw er;
+  }
+  return body;
+}
+function saveSession(x){ session=x; try{ if(x) localStorage.setItem(SESSION_KEY,JSON.stringify(x)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+function sessionFrom(b){ return {access_token:b.access_token,refresh_token:b.refresh_token,expires_at:b.expires_at||Math.floor(Date.now()/1000)+(b.expires_in||3600),user:{id:b.user.id,email:b.user.email}}; }
+async function signUp(name,email,password){
+  var b=await http('/auth/v1/signup',{method:'POST',headers:apiHeaders(),body:JSON.stringify({email:email,password:password,data:{full_name:name}})});
+  if(b&&b.access_token){ saveSession(sessionFrom(b)); return true; }
+  return false;
+}
+async function signIn(email,password){
+  var b=await http('/auth/v1/token?grant_type=password',{method:'POST',headers:apiHeaders(),body:JSON.stringify({email:email,password:password})});
+  saveSession(sessionFrom(b));
+}
+async function refreshSession(){
+  var b=await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:apiHeaders(),body:JSON.stringify({refresh_token:session.refresh_token})});
+  saveSession(sessionFrom(b));
+}
+async function rpc(fn,args){
+  if(!session){ var e0=new Error(t('errSignIn')); e0.status=401; throw e0; }
+  async function renew(){ try{ await refreshSession(); }catch(e){ if(!e.offline) e.status=401; throw e; } }
+  if(session.expires_at-Date.now()/1000<60) await renew();
+  function call(){ var h=apiHeaders(); h.Authorization='Bearer '+session.access_token; return http('/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})}); }
+  try{ return await call(); }
+  catch(e){ if(e.status!==401) throw e; await renew(); return await call(); }
+}
+async function sync(){
+  var st=await rpc('app_state',{}), n={v:2,live:true,lang:S?S.lang:curLang(),meWorker:st.me,meVenue:st.venue_id||null,workers:{},venues:{},shifts:[],jobs:[],blocked:st.blocked||[]};
+  (st.workers||[]).forEach(function(w){ n.workers[w.id]={id:w.id,name:w.name||'',area:AREAS[w.area]?w.area:'kupondole',roles:w.roles||[],minRate:w.min_rate,rating:+w.rating,done:w.done,showUp:100,endorse:w.endorse,verified:!!w.verified,verifyRequested:!!w.verify_requested,langs:w.langs||[],payout:w.payout,bio:w.bio||'',onboarded:!!w.onboarded}; });
+  (st.venues||[]).forEach(function(v){ n.venues[v.id]={id:v.id,name:v.name,type:v.kind,area:AREAS[v.area]?v.area:'thamel',rating:+v.rating,reviews:v.reviews,verified:!!v.verified,demo:!!v.demo}; });
+  n.shifts=(st.shifts||[]).filter(function(x){ return n.venues[x.venue_id]; }).map(function(x){ return {id:x.id,venueId:x.venue_id,role:x.role,day:x.day,start:x.start,end:x.end,rate:x.rate,slots:x.slots,meal:!!x.meal,drop:!!x.drop,urgent:!!x.urgent,others:0,notes:x.notes||'',cancelled:!!x.cancelled,filledN:x.filled,applicantsN:x.applicants,
+    eng:(x.eng||[]).map(function(e){ return {w:e.w,st:e.st,note:e.note||'',hours:e.hours==null?null:+e.hours,method:e.method,wRate:e.wRate,vRate:e.vRate}; })}; });
+  n.jobs=(st.jobs||[]).filter(function(j){ return n.venues[j.venue_id]; }).map(function(j){ return {id:j.id,venueId:j.venue_id,role:j.role,type:j.type,min:j.min,max:j.max,ssf:!!j.ssf,meals:!!j.meals,bonus:!!j.bonus,notes:j.notes||'',apps:j.apps||[]}; });
+  S=n;
+}
+async function enter(){
+  await sync();
+  ui.auth={name:'',email:'',password:'',err:''};
+  var me=meW();
+  if(me&&!me.onboarded){ ui.gate='onboard'; ui.tmp.area=me.area; ui.tmp.roles=me.roles.slice(); } else ui.gate=null;
+}
+function leave(msg){ saveSession(null); S=blank(); resetUi(); ui.gate='welcome'; if(msg) ui.auth.err=msg; }
+function vName(id){ var sh=shiftById(id), v=sh&&S.venues[sh.venueId]; return v?v.name:''; }
+function wName(id){ var w=S.workers[id]; return w?w.name:''; }
+var remote={
+  pick:async function(d){ var p={}; p[d.key]=d.val; await rpc('save_profile',{p_patch:p}); if(d.close) ui.sheet=null; },
+  wSubmit:async function(d){ if(!ui.tmp.agree) return; await rpc('apply_to_shift',{p_shift:d.id,p_note:(ui.tmp.note||'').trim()}); ui.sheet=null; toast(t('tApplied',{v:vName(d.id)})); },
+  wWithdraw:function(d){ return rpc('withdraw_application',{p_shift:d.id}); },
+  wAccept:async function(d){ await rpc('respond_to_offer',{p_shift:d.id,p_accept:true}); toast(t('tAllSet',{v:vName(d.id)})); },
+  wDecline:function(d){ return rpc('respond_to_offer',{p_shift:d.id,p_accept:false}); },
+  wCheckin:async function(d){ await rpc('check_in',{p_shift:d.id}); toast(t('tCheckin',{v:vName(d.id)})); },
+  wSendHours:async function(d){ await rpc('submit_hours',{p_shift:d.id,p_hours:ui.tmp.hours}); ui.sheet=null; toast(t('tHours',{v:vName(d.id)})); },
+  sendRating:async function(d){
+    if(!ui.tmp.stars) return;
+    if(d.who==='venue') await rpc('rate_venue',{p_shift:d.id,p_stars:ui.tmp.stars}); else await rpc('rate_worker',{p_shift:d.id,p_worker:d.w,p_stars:ui.tmp.stars});
+    ui.sheet=null; toast(t('tThanks'));
+  },
+  wApplyJob:async function(d){ var j=jobById(d.id); await rpc('apply_to_job',{p_job:d.id}); toast(t('tJobApplied',{v:j&&S.venues[j.venueId]?S.venues[j.venueId].name:''})); },
+  wTag:async function(d){ var r=meW().roles.slice(), i=r.indexOf(d.r); if(i>=0){ if(r.length<2) return; r.splice(i,1); } else r.push(d.r); await rpc('save_profile',{p_patch:{roles:r}}); },
+  saveProfile:async function(){ await rpc('save_profile',{p_patch:{bio:(ui.tmp.bio||'').trim(),min_rate:ui.tmp.minRate}}); ui.sheet=null; toast(t('tSaved')); },
+  verify:async function(){ await rpc('request_verification',{}); ui.sheet=null; toast(t('tVerifyAsked')); },
+  createVenue:async function(){
+    var f=ui.vform, name=(f.name||'').trim();
+    if(name.length<2) throw new Error(t('errBizName'));
+    await rpc('create_venue',{p_name:name,p_kind:f.kind,p_area:f.area});
+    await sync(); ui.sheet=null; ui.vform={name:'',kind:'Cafe',area:'thamel'}; ui.mode='biz'; ui.tab.biz='home'; ui.stack=[]; toast(t('tBizAdded',{v:name}));
+  },
+  deleteAccount:async function(){ await rpc('delete_account',{}); leave(); },
+  vOffer:async function(d){ await rpc('offer_shift',{p_shift:d.id,p_worker:d.w}); toast(t('tOfferSent',{n:wName(d.w)})); },
+  vPass:function(d){ return rpc('pass_applicant',{p_shift:d.id,p_worker:d.w}); },
+  vApprove:function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,d.w), h=ui.tmp[d.id+'_'+d.w]; return rpc('approve_hours',{p_shift:d.id,p_worker:d.w,p_hours:h!=null?h:(e?e.hours:null)}); },
+  vPay:async function(d){ var sh=shiftById(d.id), e=sh&&engOf(sh,d.w); await rpc('mark_paid',{p_shift:d.id,p_worker:d.w,p_method:ui.tmp.method}); ui.sheet=null; toast(t('tPaidV',{r:fmtRs((e?e.hours:0)*(sh?sh.rate:0)),n:wName(d.w)})); },
+  vPost:async function(){
+    if(postProblems().length) return;
+    var f=ui.form;
+    await rpc('post_shift',{p_role:f.role,p_day:f.day,p_start:f.start,p_end:f.end,p_rate:+f.rate,p_slots:f.slots,p_meal:!!f.meal,p_drop:!!f.drop,p_urgent:!!f.urgent,p_notes:(f.notes||'').trim()});
+    ui.form=defForm(); ui.tab.biz='home'; scrollMemo['biz|home']=0; toast(t('tPostedLive'));
+  },
+  vPostJob:async function(){
+    if(jobProblems().length) return;
+    var f=ui.jform;
+    await rpc('post_job',{p_role:f.role,p_type:f.type,p_min:+f.min,p_max:+f.max,p_ssf:!!f.ssf,p_meals:!!f.meals,p_bonus:!!f.bonus,p_notes:(f.notes||'').trim()});
+    ui.jform=defJob(); ui.stack=[{kind:'jobs',id:'x'}]; ui.tab.biz='more'; toast(t('tJobPosted'));
+  },
+  vCancel:async function(d){ await rpc('cancel_shift',{p_shift:d.id}); ui.sheet=null; ui.stack.pop(); ui._back=true; toast(t('tCancelled')); },
+  vInviteTo:async function(d){ await rpc('offer_shift',{p_shift:d.id,p_worker:d.w}); ui.sheet=null; toast(t('tOfferSent',{n:wName(d.w)})); },
+  vShortlist:function(d){ return rpc('shortlist_applicant',{p_job:d.id,p_worker:d.w}); },
+  sendReport:async function(d){
+    if(!ui.tmp.reason) return;
+    await rpc('report',{p_user:d.u||null,p_venue:d.v||null,p_shift:d.id||null,p_reason:ui.tmp.reason,p_details:(ui.tmp.rdetails||'').trim()});
+    ui.sheet=null; toast(t('tReported'));
+  },
+  doBlock:async function(d){ await rpc('block',{p_user:d.u||null,p_venue:d.v||null}); ui.sheet=null; if(ui.stack.length){ ui.stack.pop(); ui._back=true; } toast(t('tBlocked',{n:d.n})); },
+  unblock:async function(d){ var id=d.u||d.v; await rpc('unblock',{p_user:d.u||null,p_venue:d.v||null}); ui.blockList=(ui.blockList||[]).filter(function(x){ return x.id!==id; }); toast(t('tUnblocked',{n:d.n})); },
+  openBlocks:async function(){ ui.blockList=await rpc('blocked_list',{})||[]; ui.stack.push({kind:'blocks',id:'x'}); }
+};
+function onError(e){
+  if(e&&e.status===401){ leave(t('errSignIn')); return; }
+  var msg=(e&&e.message)||t('errGeneric');
+  if(ui.gate) ui.auth.err=msg; else toast(msg);
+}
+async function run(job,thenSync){
+  busy=1; $('#busybar').hidden=false;
+  try{ await job(); if(thenSync&&session&&S.live) await sync(); }
+  catch(e){ onError(e); }
+  busy=0; render();
+}
+function dispatch(act,d){
+  if(busy) return;
+  var live=S.live&&!ui.gate&&remote[act]&&(act!=='pick'||d.key==='payout'||d.key==='area');
+  if(live){ run(function(){ return remote[act](d); },true); return; }
+  var fn=actions[act]; if(!fn) return;
+  var r;
+  try{ r=fn(d); }catch(e){ onError(e); render(); return; }
+  if(r&&typeof r.then==='function'){ run(function(){ return r; },false); return; }
+  render();
+}
+async function boot(){
+  resetUi();
+  if(!LIVE_OK){ S=load(); render(); return; }
+  S=blank();
+  var saved=null; try{ saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){}
+  if(!saved||!saved.refresh_token){ ui.gate='welcome'; render(); return; }
+  session=saved; ui.gate='loading'; render();
+  try{ await enter(); }
+  catch(e){ if(e.offline) ui.gate='offline'; else leave(); }
+  render();
+}
+function refreshQuietly(){
+  if(!S||!S.live||ui.gate||busy||ui.sheet||document.hidden) return;
+  var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  sync().then(render).catch(function(){});
+}
+
+/* other accounts in the demo answer on their own */
+function tick(){
+  if(!S||S.live||ui.gate) return;
+  var now=Date.now(), changed=false, W=ui.mode==='worker';
+  S.shifts.forEach(function(sh){ sh.eng.forEach(function(e){
+    if(!e.auto||now<e.autoAt) return;
+    var a=e.auto, v=S.venues[sh.venueId], w=S.workers[e.w]; delete e.auto; delete e.autoAt; changed=true;
+    if(a==='offer'&&e.st==='applied'){ if(filled(sh)<sh.slots){ e.st='offered'; if(W) toast(t('tOffer',{v:v.name})); } else e.st='declined'; }
+    else if(a==='accept'&&e.st==='offered'){ e.st='confirmed'; if(!W) toast(t('tAccepted',{n:w.name})); }
+    else if(a==='approve'&&e.st==='submitted'){ e.st='approved'; e.auto='pay'; e.autoAt=now+2600; if(W) toast(t('tApproved',{v:v.name})); }
+    else if(a==='pay'&&e.st==='approved'){ e.st='paid'; e.method=w.payout; w.done++; if(W) toast(t('tPaid',{v:v.name,r:fmtRs(e.hours*sh.rate)})); }
+  }); });
+  if(changed) render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act]'); if(!el||el.disabled) return;
+  dispatch(el.dataset.act,el.dataset);
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape'&&ui.sheet){ ui.sheet=null; render(); return; }
+  if(ev.key!=='Enter'&&ev.key!==' ') return;
+  var el=ev.target; if(el&&el.getAttribute&&el.getAttribute('role')==='button'&&el.dataset.act){ ev.preventDefault(); el.click(); }
+});
+function onBind(ev){
+  var el=ev.target, path=el.dataset&&el.dataset.bind; if(!path) return;
+  var isSel=el.tagName==='SELECT'; if((ev.type==='change')!==isSel) return;
+  var v=el.value; if(el.type==='number') v=v===''?'':Number(v);
+  setPath(path,v);
+  if(path==='ui.form.role') ui.form.rate=ROLES[v].typical;
+  if(el.dataset.rerender!==undefined){ render(); return; }
+  var live=el.dataset.live, tgt=live==='post'?$('#postTail'):live==='job'?$('#jobTail'):null;
+  if(tgt) tgt.innerHTML=live==='post'?postTail():jobTail();
+}
+document.addEventListener('input',onBind);
+document.addEventListener('change',onBind);
+$('#veil').addEventListener('click',function(ev){ if(ev.target===ev.currentTarget){ ui.sheet=null; render(); } });
+
+boot();
+setInterval(tick,700);
+setInterval(refreshQuietly,20000);
+document.addEventListener('visibilitychange',refreshQuietly);
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter') return; var el=ev.target, id=el&&el.id, nx;
+  if(id==='au-name'){ ev.preventDefault(); nx=$('#au-email'); if(nx) nx.focus(); }
+  else if(id==='au-email'){ ev.preventDefault(); nx=$('#au-pass'); if(nx) nx.focus(); }
+  else if(id==='au-pass'){ ev.preventDefault(); el.blur(); dispatch(ui.gate==='signup'?'authSignUp':'authSignIn',{}); }
+  else if(id==='bf-name'){ ev.preventDefault(); el.blur(); }
+});
+if(window.visualViewport){
+  var vv=window.visualViewport, fit=function(){ document.documentElement.style.setProperty('--vvh',vv.height+'px'); window.scrollTo(0,0); };
+  vv.addEventListener('resize',fit); vv.addEventListener('scroll',function(){ window.scrollTo(0,0); }); fit();
+}
+document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) window.scrollTo(0,0); },60); });
+window.__palo={state:function(){ return S; },ui:function(){ return ui; }};
+})();
+</script>
+</body>
+</html>
