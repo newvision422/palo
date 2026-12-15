@@ -1,3 +1,3 @@
 # Palo website
 
-The public website for Palo, the hospitality shift app for Nepal: https://newvision422.github.io/palo/
+The Palo website has moved to https://palonepal.web.app/
